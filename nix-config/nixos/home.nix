@@ -213,6 +213,8 @@
       function nix-gui-update  { mvs --file multiverse-gui.lock lock update "$@" }
       function nix-gui-uninstall { mvs --file multiverse-gui.lock lock rm "$@" }
       function nix-gui-status  { mvs --file multiverse-gui.lock lock status }
+      # npm-installed pi, for trying versions nixpkgs hasn't pinned yet.
+      function pi-latest       { ~/.npm-global/bin/pi "$@" }
       #export display=$(ip route list default | awk '{print $3}'):0.0
     ''
     ];
