@@ -39,10 +39,8 @@
 		 :inherit t :depth treeless :ref
 		 "21cb5ab2295614372cb9f1a21429381e49a6255f"))
  (auctex :source "elpaca-menu-lock-file" :recipe
-	 (:package "auctex" :repo
-		   ("https://git.savannah.gnu.org/git/auctex.git"
-		    . "auctex")
-		   :tar "14.1.2" :host gnu :branch "main" :files
+	 (:package "auctex" :repo "emacsmirror/auctex" :tar "14.1.2"
+		   :host github :branch "master" :files
 		   ("*" (:exclude ".git")) :source "GNU ELPA" :id
 		   auctex :type git :protocol https :inherit t :depth
 		   treeless :ref
@@ -165,20 +163,19 @@
 		     :source "MELPA" :id clipetty :type git :protocol
 		     https :inherit t :depth treeless :ref
 		     "01b39044b9b65fa4ea7d3166f8b1ffab6f740362"))
- (cond-let
-   :source "elpaca-menu-lock-file" :recipe
-   (:package "cond-let" :fetcher github :repo "tarsius/cond-let"
-	     :files
-	     ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo"
-	      "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo"
-	      "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi"
-	      "docs/*.texinfo"
-	      (:exclude ".dir-locals.el" "test.el" "tests.el"
-			"*-test.el" "*-tests.el" "LICENSE" "README*"
-			"*-pkg.el"))
-	     :source "MELPA" :id cond-let :type git :protocol https
-	     :inherit t :depth treeless :ref
-	     "8bf87d45e169ebc091103b2aae325aece3aa804d"))
+ (cond-let :source "elpaca-menu-lock-file" :recipe
+	   (:package "cond-let" :fetcher github :repo
+		     "tarsius/cond-let" :files
+		     ("*.el" "*.el.in" "dir" "*.info" "*.texi"
+		      "*.texinfo" "doc/dir" "doc/*.info" "doc/*.texi"
+		      "doc/*.texinfo" "lisp/*.el" "docs/dir"
+		      "docs/*.info" "docs/*.texi" "docs/*.texinfo"
+		      (:exclude ".dir-locals.el" "test.el" "tests.el"
+				"*-test.el" "*-tests.el" "LICENSE"
+				"README*" "*-pkg.el"))
+		     :source "MELPA" :id cond-let :type git :protocol
+		     https :inherit t :depth treeless :ref
+		     "8bf87d45e169ebc091103b2aae325aece3aa804d"))
  (consult :source "elpaca-menu-lock-file" :recipe
 	  (:package "consult" :repo "minad/consult" :fetcher github
 		    :files
@@ -644,7 +641,7 @@
 		  :source "MELPA" :id gptel :host github :branch
 		  "master" :depth nil :type git :protocol https
 		  :inherit t :ref
-		  "ecc693d69e0f9737fa637abc88ec4ce0c3187b8e"))
+		  "0b0aad0b19f8f0bc86ea8cfb1dbe2f02b4ea43de"))
  (gptel-agent :source "elpaca-menu-lock-file" :recipe
 	      (:package "gptel-agent" :fetcher github :repo
 			"karthink/gptel-agent" :files
@@ -710,7 +707,7 @@
 		    (:defaults "Makefile" "widget.html" "js") :source
 		    "MELPA" :id jupyter :type git :protocol https
 		    :inherit t :depth treeless :ref
-		    "3b9caed3e4cc5f4bc0348eb65d17098de76904e4"))
+		    "05ea84067f784fb7cd1f829d7a0fadcad20466aa"))
  (kdl-mode :source "elpaca-menu-lock-file" :recipe
 	   (:package "kdl-mode" :fetcher github :repo
 		     "taquangtrung/emacs-kdl-mode" :files

@@ -982,9 +982,9 @@ Calling again while in override mode turns off the override and resumes auto beh
 (setq org-todo-keyword-faces
       '(("TODO"      . (:foreground "white" :background "#FF5964"     :weight bold))
         ("DOING"   . (:foreground "black" :background "#FFF4AD"           :weight bold))
-        ;; ("WAITING"   . (:foreground "white" :background "DarkOrange3"    :weight bold))
+        ("BLOCKED"   . (:foreground "white" :background "DarkOrange3"    :weight bold))
         ("DONE"      . (:foreground "white" :background "#ABD1B5"    :weight bold))
-        ;; ("CANCELLED" . (:foreground "white" :background "DimGray"        :weight bold)) 
+        ("CANCELLED" . (:foreground "white" :background "DimGray"        :weight bold)) 
 	))
 
 ;; (use-package org-supertag
