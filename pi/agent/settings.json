@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.6.1",
   "defaultTools": [
     "+codemode"
   ],
@@ -13,13 +13,24 @@
     "npm:@juicesharp/rpiv-ask-user-question",
     "npm:pi-mcp-adapter",
     "npm:@narumitw/pi-usage",
-    "git:github.com/DietrichGebert/ponytail",
+    {
+      "source": "git:github.com/DietrichGebert/ponytail",
+      "skills": [
+        "-skills/ponytail/SKILL.md",
+        "-skills/ponytail-audit/SKILL.md",
+        "-skills/ponytail-debt/SKILL.md",
+        "-skills/ponytail-gain/SKILL.md",
+        "-skills/ponytail-help/SKILL.md",
+        "-skills/ponytail-review/SKILL.md"
+      ]
+    },
     "npm:pi-disable-model-skill-invocation",
     "npm:pi-skill-manager",
     "npm:pi-opencode-provider",
     "npm:pi-herdr-agents",
     "npm:@jack-yang/pi-tps-meter",
-    "npm:billion-context"
+    "npm:billion-context",
+    "npm:@estebanforge/pi-antigravity-bridge"
   ],
   "hideThinkingBlock": false,
   "transport": "auto",
@@ -45,12 +56,19 @@
     "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.26.2",
     "{\"source\":\"npm:pi-herdr-agents\",\"scope\":\"user\"}": "3.12.1",
     "{\"source\":\"npm:@jack-yang/pi-tps-meter\",\"scope\":\"user\"}": "1.0.0",
-    "{\"source\":\"npm:pi-herdr-pstack\",\"scope\":\"user\"}": "1.1.0"
+    "{\"source\":\"npm:pi-herdr-pstack\",\"scope\":\"user\"}": "1.1.0",
+    "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge\",\"scope\":\"user\"}": "1.16.0",
+    "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.11.1"
   },
   "extensions": [
     "-builtin:mcp"
   ],
   "followUpMode": "one-at-a-time",
   "steeringMode": "one-at-a-time",
-  "showCacheMissNotices": false
+  "notices": {
+    "cacheMisses": false,
+    "cacheWarming": false,
+    "compactionCosts": false,
+    "reasoningDrops": false
+  }
 }
