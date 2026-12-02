@@ -103,6 +103,7 @@
   
   home.file.".pi/agent/settings.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/settings.json";
   home.file.".pi/agent/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/skills";
+  home.file.".agents/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/agents/skills";
   home.file.".pi/agent/extensions".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/extensions";  
 
 #   programs.zsh = {
@@ -213,8 +214,6 @@
       function nix-gui-update  { mvs --file multiverse-gui.lock lock update "$@" }
       function nix-gui-uninstall { mvs --file multiverse-gui.lock lock rm "$@" }
       function nix-gui-status  { mvs --file multiverse-gui.lock lock status }
-      # npm-installed pi, for trying versions nixpkgs hasn't pinned yet.
-      function pi-latest       { ~/.npm-global/bin/pi "$@" }
       #export display=$(ip route list default | awk '{print $3}'):0.0
     ''
     ];

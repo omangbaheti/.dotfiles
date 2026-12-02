@@ -127,6 +127,12 @@
       "version": "24.22.2",
       "date": "2026-11-21"
     },
+    "obscura": {
+      "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+      "label": "2026-11-29-e713fda5ec9f",
+      "version": "0.2.2",
+      "date": "2026-11-29"
+    },
     "obsidian": {
       "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
       "label": "2026-11-21-2786a2a72088",
@@ -222,6 +228,12 @@
       "label": "2026-11-21-2786a2a72088",
       "version": "2025-r78234-final-env",
       "date": "2026-11-21"
+    },
+    "vesktop": {
+      "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+      "label": "2026-11-29-e713fda5ec9f",
+      "version": "1.6.9",
+      "date": "2026-11-29"
     },
     "yazi": {
       "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",

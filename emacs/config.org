@@ -2907,36 +2907,9 @@ Modern on-the-fly syntax checking extension for GNU Emacs
       :stream t
       :models '(glm-5.3-flash
 		deepseek-v4.1-flash)
+      :header #'my/opencode-header
       :key (getenv "OPENCODE_API_KEY")
       ))
-  
-  (gptel-make-openai "Azure-2"
-    :host "emacs-2-resource.openai.azure.com"
-    :protocol "https"
-    :endpoint "/openai/v1/chat/completions"
-    :stream t
-    :models '((Kimi-K2.6-1))
-    :key azure-api-2)
-
-  (defvar azure-responses
-    (gptel-make-openai-responses "Azure-Responses"
-      :host "emacs-resource.services.ai.azure.com"
-      :endpoint "/openai/v1/responses"
-      :stream t
-      :models '((gpt-5.4-nano) 
-                (gpt-5.4-pro)
-		(gpt-5.5))
-      :key azure-api))
-
-  (defvar azure-responses-2
-    (gptel-make-openai-responses "Azure-Responses-2"
-      :host "emacs-setup.services.ai.azure.com/api/projects/emacs"
-      :endpoint "/openai/v1/responses"
-      :stream t
-      :models '((gpt-5.4-nano)
-                (gpt-5.4-pro))
-      :key azure-api-2))
-  
   (setq gptel-backend opencode
         gptel-model 'deepseek-v4.1-flash )
   )
