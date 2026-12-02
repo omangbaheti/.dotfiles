@@ -2220,6 +2220,9 @@ Enabling Frequency + Recency Sorting of options in vertico
   :hook (ghostel-mode . evil-ghostel-mode))
 #+end_src
 
+#+RESULTS:
+| evil-ghostel-mode | #[nil ((display-line-numbers-mode 0)) (t)] |
+
 
 * FILEMANAGER
 
@@ -2507,24 +2510,24 @@ Modern on-the-fly syntax checking extension for GNU Emacs
 ** Jupyter
 
 #+begin_src emacs-lisp
-(use-package jupyter
-  :ensure t
-  :after org
-  :defer t
-  :init
-  (require 'ob-jupyter)
-  (setenv "jupyter_runtime_dir" (expand-file-name "~/.local/share/jupyter/runtime"))
-  (setenv "jupyter_data_dir" (expand-file-name "~/.local/share/jupyter"))
-  (setq org-babel-default-header-args:jupyter-r '((:session . "r")
-                                                  (:kernel . "ir")
-                                                  (:exports . "both")
-                                                  (:results . "output")))
-  :config
-  (setq org-confirm-babel-evaluate nil
-        org-src-fontify-natively t
-        org-src-tab-acts-natively t
-        org-src-preserve-indentation t)
-  )
+;; (use-package jupyter
+;;   :ensure t
+;;   :after org
+;;   :defer t
+;;   :init
+;;   (require 'ob-jupyter)
+;;   (setenv "jupyter_runtime_dir" (expand-file-name "~/.local/share/jupyter/runtime"))
+;;   (setenv "jupyter_data_dir" (expand-file-name "~/.local/share/jupyter"))
+;;   (setq org-babel-default-header-args:jupyter-r '((:session . "r")
+;;                                                   (:kernel . "ir")
+;;                                                   (:exports . "both")
+;;                                                   (:results . "output")))
+;;   :config
+;;   (setq org-confirm-babel-evaluate nil
+;;         org-src-fontify-natively t
+;;         org-src-tab-acts-natively t
+;;         org-src-preserve-indentation t)
+;;   )
 
 
 

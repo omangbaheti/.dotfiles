@@ -19,6 +19,12 @@
       "version": "1.39.8",
       "date": "2026-11-21"
     },
+    "bluetui": {
+      "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+      "label": "2026-11-21-2786a2a72088",
+      "version": "0.8.2",
+      "date": "2026-11-21"
+    },
     "claude-code": {
       "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
       "label": "2026-11-21-2786a2a72088",
@@ -229,11 +235,11 @@
       "version": "2025-r78234-final-env",
       "date": "2026-11-21"
     },
-    "vesktop": {
-      "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
-      "label": "2026-11-29-e713fda5ec9f",
-      "version": "1.6.9",
-      "date": "2026-11-29"
+    "uv": {
+      "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+      "label": "2026-11-21-2786a2a72088",
+      "version": "0.13.9",
+      "date": "2026-11-21"
     },
     "yazi": {
       "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",

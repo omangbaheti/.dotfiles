@@ -1971,24 +1971,24 @@ DEADLINE: %^t
   ;;				      parenthesized_expression subscript)))
   :hook ((prog-mode) . indent-bars-mode))
 
-(use-package jupyter
-  :ensure t
-  :after org
-  :defer t
-  :init
-  (require 'ob-jupyter)
-  (setenv "jupyter_runtime_dir" (expand-file-name "~/.local/share/jupyter/runtime"))
-  (setenv "jupyter_data_dir" (expand-file-name "~/.local/share/jupyter"))
-  (setq org-babel-default-header-args:jupyter-r '((:session . "r")
-                                                  (:kernel . "ir")
-                                                  (:exports . "both")
-                                                  (:results . "output")))
-  :config
-  (setq org-confirm-babel-evaluate nil
-        org-src-fontify-natively t
-        org-src-tab-acts-natively t
-        org-src-preserve-indentation t)
-  )
+;; (use-package jupyter
+;;   :ensure t
+;;   :after org
+;;   :defer t
+;;   :init
+;;   (require 'ob-jupyter)
+;;   (setenv "jupyter_runtime_dir" (expand-file-name "~/.local/share/jupyter/runtime"))
+;;   (setenv "jupyter_data_dir" (expand-file-name "~/.local/share/jupyter"))
+;;   (setq org-babel-default-header-args:jupyter-r '((:session . "r")
+;;                                                   (:kernel . "ir")
+;;                                                   (:exports . "both")
+;;                                                   (:results . "output")))
+;;   :config
+;;   (setq org-confirm-babel-evaluate nil
+;;         org-src-fontify-natively t
+;;         org-src-tab-acts-natively t
+;;         org-src-preserve-indentation t)
+;;   )
 
 
 

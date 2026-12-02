@@ -707,6 +707,70 @@ in
       qbittorrent
     ];
 
+  # Unity Hub downloads editors as plain FHS binaries: they want
+  # /lib64/ld-linux-x86-64.so.2 and a normal /usr/lib. nix-ld supplies the
+  # loader and the libs, so the editor runs with no bwrap/steam-run wrapper
+  # and without the read-only host /usr partition mounted over NixOS's own.
+  # The new Unity CLI (unity.com/install.sh → ~/.local/bin/unity) is also an
+  # unpatched ELF, but its own NEEDED entries are only libc/libm/libpthread/
+  # libdl/libgcc_s (readelf on 1.1.0); the GUI list below is for the editor.
+  # Caveat: while /lib64 is a symlink into the ro /usr mount, tmpfiles cannot
+  # place nix-ld's loader there and the host loader wins — unmount /usr first.
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      # direct NEEDED entries of Editor/Unity
+      zlib
+      libxml2
+      udev
+      gtk3
+      gdk-pixbuf
+      glib
+      libGL
+      libx11
+      libxcursor
+      libxrandr
+      # opened at runtime: audio, input, GPU, a11y, printing
+      alsa-lib
+      libpulseaudio
+      libxext
+      libxi
+      libxfixes
+      libxcomposite
+      libxdamage
+      libxrender
+      libxinerama
+      libxscrnsaver
+      libxtst
+      libxcb
+      libxkbcommon
+      libdrm
+      libgbm
+      libepoxy
+      cairo
+      pango
+      harfbuzz
+      fontconfig
+      freetype
+      expat
+      dbus
+      atk
+      at-spi2-atk
+      at-spi2-core
+      nss
+      nspr
+      cups
+      libsecret
+      json-glib
+      wayland
+      libselinux
+      brotli
+      libjpeg
+      libpng
+      icu
+    ];
+  };
+
   services.fprintd.enable = false;
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
@@ -760,6 +824,10 @@ in
     [
       inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default     
     ]);
+
+  # The Unity CLI's installer drops its binary in ~/.local/bin, which is not on
+  # NixOS's PATH; nix-ld (system config) is what makes that binary run.
+  home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
 
   <<emacs-config-wayland>>
   home.sessionVariables = 
@@ -1705,6 +1773,12 @@ eval "$(oh-my-posh init zsh)"
 eval "$(tirith init --shell zsh)"
 eval "$(direnv hook zsh)"
 export COLORTERM=truecolor
+
+# hm-session-vars' one-shot guard (__HM_SESS_VARS_SOURCED) leaks into the
+# systemd --user env via niri, so every GUI terminal skipped its PATH export
+# and stayed frozen at login-time PATH. Re-add our dir unconditionally.
+typeset -U path
+path=($HOME/.local/bin $path)
 
 # Multiverse pins. Functions rather than aliases because they must run from the
 # flake directory — mvs writes ./multiverse.lock in the cwd.

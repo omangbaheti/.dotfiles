@@ -144,6 +144,70 @@ in
       qbittorrent
     ];
 
+  # Unity Hub downloads editors as plain FHS binaries: they want
+  # /lib64/ld-linux-x86-64.so.2 and a normal /usr/lib. nix-ld supplies the
+  # loader and the libs, so the editor runs with no bwrap/steam-run wrapper
+  # and without the read-only host /usr partition mounted over NixOS's own.
+  # The new Unity CLI (unity.com/install.sh → ~/.local/bin/unity) is also an
+  # unpatched ELF, but its own NEEDED entries are only libc/libm/libpthread/
+  # libdl/libgcc_s (readelf on 1.1.0); the GUI list below is for the editor.
+  # Caveat: while /lib64 is a symlink into the ro /usr mount, tmpfiles cannot
+  # place nix-ld's loader there and the host loader wins — unmount /usr first.
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      # direct NEEDED entries of Editor/Unity
+      zlib
+      libxml2
+      udev
+      gtk3
+      gdk-pixbuf
+      glib
+      libGL
+      libx11
+      libxcursor
+      libxrandr
+      # opened at runtime: audio, input, GPU, a11y, printing
+      alsa-lib
+      libpulseaudio
+      libxext
+      libxi
+      libxfixes
+      libxcomposite
+      libxdamage
+      libxrender
+      libxinerama
+      libxscrnsaver
+      libxtst
+      libxcb
+      libxkbcommon
+      libdrm
+      libgbm
+      libepoxy
+      cairo
+      pango
+      harfbuzz
+      fontconfig
+      freetype
+      expat
+      dbus
+      atk
+      at-spi2-atk
+      at-spi2-core
+      nss
+      nspr
+      cups
+      libsecret
+      json-glib
+      wayland
+      libselinux
+      brotli
+      libjpeg
+      libpng
+      icu
+    ];
+  };
+
   services.fprintd.enable = false;
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.

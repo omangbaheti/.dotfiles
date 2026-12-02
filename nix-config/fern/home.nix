@@ -121,6 +121,10 @@ function nix-gui-status  { mvs --file multiverse-gui.lock lock status }
       inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default     
     ]);
 
+  # The Unity CLI's installer drops its binary in ~/.local/bin, which is not on
+  # NixOS's PATH; nix-ld (system config) is what makes that binary run.
+  home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
+
   services.emacs = {
     enable = true;
   };
