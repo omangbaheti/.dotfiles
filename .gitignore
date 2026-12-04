@@ -413,3 +413,14 @@ devenv.local.yaml
 # pre-commit
 .pre-commit-config.yaml
 
+/pi/agent/bin
+/pi/agent/bin
+/pi/agent/antigravity-bridge/config.json
+/pi/agent/git
+/pi/agent/install
+/pi/agent/mcp-onboarding.json
+/pi/agent/pi-web-access
+/pi/agent/npm
+/pi/agent/mcp-last-seen-version.json
+/pi/agent/auth.json
+/pi/agent/models-store.json
