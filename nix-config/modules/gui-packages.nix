@@ -30,5 +30,6 @@ in
     # noctalia
     xwayland-satellite
     wlr-which-key
+    wlr-randr 
   ]) ++ builtins.attrValues guiPins;
 }

@@ -173,6 +173,64 @@ networking.firewall.trustedInterfaces = [ "tailscale0" ];
     XDG_SESSION_TYPE = "wayland";
     XDG_SESSION_DESKTOP = "niri";
   };
+
+  # Enable nix-ld so unpatched FHS binaries like the Unity CLI (~/.local/bin/unity)
+  # and Unity Hub-installed editors find /lib64/ld-linux-x86-64.so.2 and shared libs.
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      # direct NEEDED entries of Editor/Unity
+      zlib
+      libxml2
+      udev
+      gtk3
+      gdk-pixbuf
+      glib
+      libGL
+      libx11
+      libxcursor
+      libxrandr
+      # opened at runtime: audio, input, GPU, a11y, printing
+      alsa-lib
+      libpulseaudio
+      libxext
+      libxi
+      libxfixes
+      libxcomposite
+      libxdamage
+      libxrender
+      libxinerama
+      libxscrnsaver
+      libxtst
+      libxcb
+      libxkbcommon
+      libdrm
+      libgbm
+      libepoxy
+      cairo
+      pango
+      harfbuzz
+      fontconfig
+      freetype
+      expat
+      dbus
+      atk
+      at-spi2-atk
+      at-spi2-core
+      nss
+      nspr
+      cups
+      libsecret
+      json-glib
+      wayland
+      libselinux
+      brotli
+      libjpeg
+      libpng
+      icu
+    ];
+  };
+
   services.fprintd.enable = false;
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.

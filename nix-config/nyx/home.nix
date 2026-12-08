@@ -109,9 +109,15 @@
       ''
 eval "$(zoxide init zsh)"
 eval "$(oh-my-posh init zsh)"
-eval "$(tirith init --shell zsh)"
+# eval "$(tirith init --shell zsh)"
 eval "$(direnv hook zsh)"
 export COLORTERM=truecolor
+
+# hm-session-vars' one-shot guard (__HM_SESS_VARS_SOURCED) leaks into the
+# systemd --user env via niri, so every GUI terminal skipped its PATH export
+# and stayed frozen at login-time PATH. Re-add our dir unconditionally.
+typeset -U path
+path=($HOME/.local/bin $path)
 
 # Multiverse pins. Functions rather than aliases because they must run from the
 # flake directory — mvs writes ./multiverse.lock in the cwd.
@@ -137,6 +143,9 @@ function nix-gui-status  { mvs --file multiverse-gui.lock lock status }
       inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default     
       inputs.freesmlauncher.packages.${system}.freesmlauncher  
     ]);
+
+  # Unity CLI installs to ~/.local/bin; nix-ld (system config) runs the ELF binary.
+  home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
 
   services.emacs = {
     enable = true;

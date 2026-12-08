@@ -69,7 +69,7 @@ in
       #misc     
       coreutils
       sioyek
-      tirith
+      # tirith
       android-tools
       sops
       age
