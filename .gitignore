@@ -424,3 +424,8 @@ devenv.local.yaml
 /pi/agent/mcp-last-seen-version.json
 /pi/agent/auth.json
 /pi/agent/models-store.json
+/pi/agent/sessions
+/pi/agent/antigravity-bridge/sessions.json
+/pi/agent/antigravity-bridge/models-cache.json
+/pi/agent/antigravity-bridge/acp-homes
+/pi/agent/pi-plugin-manager-cache.json
