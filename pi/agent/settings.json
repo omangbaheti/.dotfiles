@@ -23,7 +23,7 @@
   "transport": "auto",
   "enableInstallTelemetry": false,
   "treeFilterMode": "default",
-  "tuiMode": "regular",
+  "tuiMode": "fullscreen",
   "retry": {
     "enabled": true,
     "maxRetries": 100,
