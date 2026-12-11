@@ -3,21 +3,25 @@
   "defaultTools": [
     "+codemode"
   ],
+  "codemode": {
+    "mode": "only"
+  },
   "theme": "dark",
-  "defaultProvider": "opencode-go",
-  "defaultModel": "deepseek-v4.1-flash",
+  "defaultProvider": "antigravity",
+  "defaultModel": "gemini-4-neon",
   "defaultThinkingLevel": "high",
   "packages": [
     "npm:pi-web-access",
     "npm:pi-plugin-manager",
     "npm:@juicesharp/rpiv-ask-user-question",
     "npm:@narumitw/pi-usage",
-    "npm:pi-disable-model-skill-invocation",
     "npm:pi-herdr-agents",
     "npm:@jack-yang/pi-tps-meter",
     "npm:@estebanforge/pi-antigravity-bridge",
-    "npm:pi-open-tui",
-    "https://github.com/earendil-works/pi-claude-code"
+    "https://github.com/earendil-works/pi-claude-code",
+    "npm:@mrclrchtr/supi-skills",
+    "npm:@mrclrchtr/supi-settings",
+    "git:github.com/omangbaheti/lazypi"
   ],
   "hideThinkingBlock": false,
   "transport": "auto",
@@ -38,15 +42,18 @@
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
     "{\"source\":\"npm:@pi-vault/pi-dcp\",\"scope\":\"user\"}": "0.11.0",
-    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.71.0",
+    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.71.1",
     "{\"source\":\"npm:@llblab/pi-telegram\",\"scope\":\"user\"}": "0.59.3",
     "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.26.2",
     "{\"source\":\"npm:pi-herdr-agents\",\"scope\":\"user\"}": "3.12.1",
     "{\"source\":\"npm:@jack-yang/pi-tps-meter\",\"scope\":\"user\"}": "1.0.0",
     "{\"source\":\"npm:pi-herdr-pstack\",\"scope\":\"user\"}": "1.1.0",
-    "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge\",\"scope\":\"user\"}": "1.21.3",
+    "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge\",\"scope\":\"user\"}": "1.22.2",
     "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.11.1",
-    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.10"
+    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.10",
+    "{\"source\":\"npm:@mrclrchtr/supi-skills\",\"scope\":\"user\"}": "20.1.0",
+    "{\"source\":\"npm:@mrclrchtr/supi-settings\",\"scope\":\"user\"}": "20.1.0",
+    "{\"source\":\"npm:pi-grove\",\"scope\":\"user\"}": "0.1.2"
   },
   "extensions": [],
   "followUpMode": "one-at-a-time",
