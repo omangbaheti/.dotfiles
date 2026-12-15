@@ -49,6 +49,13 @@ if (Get-Command fzf -ErrorAction SilentlyContinue) {
 function Import-TerminalIconsOnce { if (-not (Get-Module Terminal-Icons) -and (Get-Module -ListAvailable Terminal-Icons)) { Import-Module Terminal-Icons } }
 
 # Aliases / helpers
+# Built-in aliases win over functions, so drop the ones we redefine below (works in PS 5.1 and 7).
+# Must run at profile scope (not in a function): in 5.1 these aliases are AllScope.
+$drop = @('gc','gp','gl')
+if (Get-Command eza -ErrorAction SilentlyContinue) { $drop += 'ls' }
+if (Get-Command bat -ErrorAction SilentlyContinue) { $drop += 'cat' }
+foreach ($a in $drop) { Remove-Item "Alias:$a" -Force -ErrorAction SilentlyContinue }
+Remove-Variable drop, a -ErrorAction SilentlyContinue
 if (Get-Command eza -ErrorAction SilentlyContinue) {
     function ls { eza --icons --group-directories-first @args }
     function ll { eza -l --icons --group-directories-first --git @args }
@@ -58,7 +65,6 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
     function ll { Import-TerminalIconsOnce; Get-ChildItem @args }
 }
 if (Get-Command bat -ErrorAction SilentlyContinue) {
-    Remove-Item Alias:cat -ErrorAction SilentlyContinue
     function cat { bat --paging=never @args }
 }
 function grep { rg @args }

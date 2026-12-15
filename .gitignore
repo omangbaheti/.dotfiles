@@ -429,3 +429,6 @@ devenv.local.yaml
 /pi/agent/antigravity-bridge/models-cache.json
 /pi/agent/antigravity-bridge/acp-homes
 /pi/agent/pi-plugin-manager-cache.json
+/pi/agent/herdr-agents/outcomes.jsonl
+/pi/agent/supi
+/pi/agent/lazypi.json
