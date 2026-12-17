@@ -7,8 +7,8 @@
     "mode": "only"
   },
   "theme": "dark",
-  "defaultProvider": "claude-code",
-  "defaultModel": "claude-opus-5-5",
+  "defaultProvider": "antigravity",
+  "defaultModel": "gemini-4-neon",
   "defaultThinkingLevel": "high",
   "packages": [
     "npm:pi-web-access",
@@ -22,7 +22,6 @@
     "npm:@mrclrchtr/supi-skills",
     "npm:@mrclrchtr/supi-settings",
     "git:github.com/omangbaheti/lazypi",
-    "npm:context-mode"
   ],
   "hideThinkingBlock": false,
   "transport": "auto",
@@ -53,8 +52,7 @@
     "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.11.1",
     "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.10",
     "{\"source\":\"npm:@mrclrchtr/supi-skills\",\"scope\":\"user\"}": "20.1.0",
-    "{\"source\":\"npm:@mrclrchtr/supi-settings\",\"scope\":\"user\"}": "20.1.0",
-    "{\"source\":\"npm:pi-grove\",\"scope\":\"user\"}": "0.1.2"
+    "{\"source\":\"npm:@mrclrchtr/supi-settings\",\"scope\":\"user\"}": "20.3.0",
   },
   "extensions": [],
   "followUpMode": "one-at-a-time",

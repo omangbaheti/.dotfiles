@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "presets": [
+    {
+      "name": "fastscout",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "thinking": "low",
+      "skills": [
+        "no-prose"
+      ],
+      "tools": [],
+      "mcpServers": [],
+      "updatedAt": 1797472177194
+    }
+  ]
+}
