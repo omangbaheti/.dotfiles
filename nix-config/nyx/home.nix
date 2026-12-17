@@ -42,6 +42,7 @@
           rebuild-config = "sudo nixos-rebuild switch --flake ~/.dotfiles/nix-config#${machine.systemType}";
           rebuild-home-config = "home-manager switch --flake  ~/.dotfiles/nix-config#${machine.username}@${machine.host}";
           exp="/mnt/c/WINDOWS/explorer.exe .";
+          hpi = "herdr";
         };
   
       oh-my-zsh = 
