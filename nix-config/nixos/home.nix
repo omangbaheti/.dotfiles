@@ -107,6 +107,8 @@
   home.file.".agents/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/agents/skills";
   home.file.".pi/agent/extensions".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/extensions";
   home.file.".pi/agent/lazypi".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/lazypi";
+  home.file.".gemini/config/hooks.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/antigravity/hooks.json";
+  home.file.".pi/extensions-data/estebanforge/pi-antigravity-bridge/prompt-append.md".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/antigravity/prompt-append.md";
 
 #   programs.zsh = {
 #     initExtraFirst = ''

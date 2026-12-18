@@ -1,0 +1,152 @@
+{
+  "disable-edit-file": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PWD\" in *antigravity-bridge*) printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Native agy edit_file is disabled in Pi. Use Pi Bridge codemode (tools.edit) instead.\"}' ;; *) printf '{}\\n' ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "disable-write-file": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|write_to_file|create_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PWD\" in *antigravity-bridge*) printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Native agy write_file is disabled in Pi. Use Pi Bridge codemode (tools.write) instead.\"}' ;; *) printf '{}\\n' ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "disable-read-file": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "read_file|view_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PWD\" in *antigravity-bridge*) printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Native agy read_file is disabled in Pi. Use Pi Bridge codemode (tools.read / tools.grep / tools.find / tools.ls) instead.\"}' ;; *) printf '{}\\n' ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "disable-run-command": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PWD\" in *antigravity-bridge*) printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Native agy run_command is disabled in Pi. Use Pi Bridge codemode (tools.bash) instead.\"}' ;; *) printf '{}\\n' ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "disable-manage-task": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "manage_task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PWD\" in *antigravity-bridge*) printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Native agy manage_task is disabled in Pi. Run commands via Pi Bridge codemode (tools.bash) instead.\"}' ;; *) printf '{}\\n' ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "disable-subagents": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "invoke_subagent|define_subagent|manage_subagents|send_message|run_workflow|swarm",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PWD\" in *antigravity-bridge*) printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Native agy subagent/workflow/swarm tools are disabled in Pi. Use Pi Bridge subagent tools instead.\"}' ;; *) printf '{}\\n' ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "disable-schedule": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "schedule",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PWD\" in *antigravity-bridge*) printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Native agy schedule is disabled in Pi.\"}' ;; *) printf '{}\\n' ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "disable-ask-question": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "ask_question",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PWD\" in *antigravity-bridge*) printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Native agy ask_question is disabled in Pi. Use Pi Bridge ask_user_question instead.\"}' ;; *) printf '{}\\n' ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "disable-update-steps": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "update_steps",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PWD\" in *antigravity-bridge*) printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Native agy update_steps is disabled in Pi.\"}' ;; *) printf '{}\\n' ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "disable-search-web": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "search_web",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PWD\" in *antigravity-bridge*) printf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Native agy search_web is disabled in Pi. Use Pi Bridge web tools instead.\"}' ;; *) printf '{}\\n' ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
