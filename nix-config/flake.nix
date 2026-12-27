@@ -2,11 +2,7 @@
 description = "Unified Flake Config";
 inputs = 
   {
-    # Calm base: a release branch only takes backports, so a weekly
-    # `nix flake update nixpkgs` moves a handful of packages, not the world.
-    # Anything you want fresher than this goes in multiverse.lock — see
-    # "Updating Packages" below.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Per-package pins across every nixpkgs revision ever. No inputs of its
     # own, so it adds no nixpkgs to the lock graph.
@@ -20,9 +16,9 @@ inputs =
     
     home-manager = 
       {
-        # Matched to the nixpkgs channel; master is 26.11 and warns about the
-        # mismatch.
-        url = "github:nix-community/home-manager/release-26.05";
+
+        # Matched to nixos-unstable.
+        url = "github:nix-community/home-manager/master";
         inputs.nixpkgs.follows = "nixpkgs";
       };
     
