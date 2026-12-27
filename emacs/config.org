@@ -33,7 +33,7 @@
 - [[#org-mode][ORG MODE]]
   - [[#evil-org][EVIL ORG]]
   - [[#enabling-table-of-content][Enabling Table of Content]]
-  - [[#enabling-org-bullets][Enabling Org Bullets]]
+  - [[#enabling-org-indentation][Enabling Org Indentation]]
   - [[#source-code-block-expansion][Source Code Block Expansion]]
   - [[#modern-org][MODERN ORG]]
   - [[#olivetti-centering][OLIVETTI (Centering)]]
@@ -96,7 +96,7 @@
   - [[#mcp][MCP]]
   - [[#pi-agent][PI Agent]]
 - [[#nano-calendar][NANO CALENDAR]]
-- [[#direnv-mode][DIRENV MODE]]
+- [[#envrc-direnv][ENVRC (DIRENV)]]
 - [[#convert-pdfs][CONVERT PDFS]]
 - [[#smudge][SMUDGE]]
 - [[#custom-functions][Custom Functions]]
@@ -118,20 +118,21 @@
 ** Package Manager
 
 #+begin_src emacs-lisp
+;;; config.el --- Tangled Emacs configuration -*- lexical-binding: t; -*-
 ;; (setq debug-on-error t)
 ;; why is emacs throwing a warning here
 ;; (setq elpaca-core-date '(20251229))
 
 (setq warning-minimum-level :error)
-(defvar elpaca-installer-version 0.11)
+(defvar elpaca-installer-version 0.12)
 (defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
 (defvar elpaca-builds-directory (expand-file-name "builds/" elpaca-directory))
-(defvar elpaca-repos-directory (expand-file-name "repos/" elpaca-directory))
+(defvar elpaca-sources-directory (expand-file-name "sources/" elpaca-directory))
 (defvar elpaca-order '(elpaca :repo "https://github.com/progfolio/elpaca.git"
                               :ref nil :depth 1 :inherit ignore
                               :files (:defaults "elpaca-test.el" (:exclude "extensions"))
-                              :build (:not elpaca--activate-package)))
-(let* ((repo  (expand-file-name "elpaca/" elpaca-repos-directory))
+                              :build (:not elpaca-activate)))
+(let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))
        (build (expand-file-name "elpaca/" elpaca-builds-directory))
        (order (cdr elpaca-order))
        (default-directory repo))
@@ -215,8 +216,9 @@
   :ensure t
   :after evil
   :config
-  (setq evil-collection-mode-list '(dashboard dired ibuffer))
-  (evil-collection-init)) 
+  (setq evil-collection-mode-list
+        '(dashboard dired ibuffer flycheck helpful xref magit embark info))
+  (evil-collection-init))
 
 (use-package evil-tutor
   :ensure t
@@ -687,7 +689,9 @@
   (setq dashboard-set-footer nil)
   (setq dashboard-set-navigator t)
   (setq dashboard-set-file-icons t)
-  (setq dashboard-startup-banner "~/.dotfiles/emacs/NixOS.png")  ;; use custom image as banner
+  (setq dashboard-startup-banner
+        (let ((banner (expand-file-name "~/.dotfiles/emacs/NixOS.png")))
+          (if (file-exists-p banner) banner 'official)))  ;; use custom image as banner
   (setq dashboard-image-banner-max-height 200)
   (setq dashboard-image-banner-max-width 200)
   (setq dashboard-projects-backend 'projectile)
@@ -829,13 +833,19 @@ one, an error is signaled."
   :ensure t
   :custom
   (aw-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l))
-  (ace-window-posframe-mode t)
   (aw-scope 'frame)
   ;; (aw-scope 'global)
   (aw-dispatch-always nil)
   (aw-background t)
   (aw-minibuffer-flag t)
   :config
+  (if (daemonp)
+      (add-hook 'server-after-make-frame-hook
+                (lambda ()
+                  (when (display-graphic-p)
+                    (ace-window-posframe-mode 1))))
+    (when (display-graphic-p)
+      (ace-window-posframe-mode 1)))
   (set-face-attribute 'aw-background-face nil :foreground "gray40")
   (set-face-attribute 'aw-leading-char-face nil
                       :weight 'bold
@@ -871,30 +881,31 @@ Defining the fonts
 ** Setting the Font Face
 
 #+begin_src emacs-lisp
-;; Setting the default font
-(set-face-attribute 'default nil
-		    :font "JetBrainsMono Nerd Font Mono"
-		    :height 110
-		    :weight 'medium)
-;; Setting font for variable pitch
-(set-face-attribute 'variable-pitch nil
-                    :family (or (car (seq-filter
-                                      (lambda (f) (member f (font-family-list)))
-                                      '("Ubuntu" "DejaVu Sans" "Arial")))
-                                "Sans")
-                    :height 140)
-;;Setting font for fixed pitch
-(set-face-attribute 'fixed-pitch nil
-		    :font "JetBrainsMono Nerd Font Mono"
-		    :height 110
-		    :weight 'medium)
-(set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") nil 'prepend)
+(defun my/setup-fonts ()
+  "Configure default, variable-pitch, fixed-pitch, and emoji fonts (daemon-safe)."
+  (when (display-graphic-p)
+    (set-face-attribute 'default nil
+                        :font "JetBrainsMono Nerd Font Mono"
+                        :height 110
+                        :weight 'medium)
+    (set-face-attribute 'variable-pitch nil
+                        :family (or (car (seq-filter
+                                          (lambda (f) (member f (font-family-list)))
+                                          '("Ubuntu" "DejaVu Sans" "Arial")))
+                                    "Sans")
+                        :height 140)
+    (set-face-attribute 'fixed-pitch nil
+                        :font "JetBrainsMono Nerd Font Mono"
+                        :height 110
+                        :weight 'medium)
+    (set-fontset-font t 'emoji (font-spec :family "Noto Color Emoji") nil 'prepend))
+  ;; Makes commented text and keywords italics
+  (set-face-attribute 'font-lock-comment-face nil :slant 'italic)
+  (set-face-attribute 'font-lock-keyword-face nil :slant 'italic))
 
-;; Makes commented text and keywords  italics
-(set-face-attribute 'font-lock-comment-face nil
-		    :slant 'italic)
-(set-face-attribute 'font-lock-keyword-face nil
-		    :slant 'italic)
+(if (daemonp)
+    (add-hook 'server-after-make-frame-hook #'my/setup-fonts)
+  (my/setup-fonts))
 
 (add-to-list 'default-frame-alist '(font . "JetBrainsMono Nerd Font-11"))
 (setq-default line-spacing 0.12)
@@ -927,12 +938,6 @@ Defining the fonts
 (setq mouse-wheel-scroll-amount-horizontal 20)
 (setq use-short-answers t) ;; When emacs asks for "yes" or "no", let "y" or "n" suffice
 (setq confirm-kill-emacs 'yes-or-no-p) ;; Confirm to quit
-;; ;; WHy am i havin to do this
-;; (setq enable-local-variables t)
-;; solves the font lock 
-(add-hook 'org-mode-hook #'font-lock-fontify-buffer)
-;;opens window in fullscreen
-(add-to-list 'default-frame-alist '(fullscreen . maximized))
 
 (setq savehist-additional-variables
       '(search-ring regexp-search-ring kill-ring))
@@ -942,6 +947,9 @@ Defining the fonts
             (setq kill-ring
                   (mapcar #'substring-no-properties
                           (cl-remove-if-not #'stringp kill-ring)))))
+(savehist-mode 1)
+(save-place-mode 1)
+(recentf-mode 1)
 
 (setq org-preview-latex-default-process 'dvisvgm)
 #+end_src
@@ -968,8 +976,22 @@ Defining the fonts
 
 ** API Keys
 #+begin_src emacs-lisp
-;;this is going to bite me in the ass someday isnt it
-(load "~/.secrets/authinfo.el")
+;; Safe defaults so missing authinfo.el on new machines never causes void-variable errors
+(defvar azure-api nil)
+(defvar openrouter-api nil)
+(defvar opencode-api nil)
+(defvar tavily-api nil)
+(defvar exa-api nil)
+(defvar spotify_client_id nil)
+(defvar spotify_client_secret nil)
+
+(let ((authinfo-file (expand-file-name "~/.secrets/authinfo.el")))
+  (if (file-readable-p authinfo-file)
+      (load authinfo-file nil 'nomessage)
+    (message "WARNING: Secrets file not found: %s (API keys will be unset)" authinfo-file)
+    (display-warning 'init
+                     (format "Secrets file not found: %s (API keys will be unset)" authinfo-file)
+                     :warning)))
 #+end_src
 
 #+begin_src emacs-lisp
@@ -1105,20 +1127,16 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
 #+begin_src emacs-lisp
 (use-package toc-org
   :ensure t
-  :hook (org-mode . toc-org-mode)
   :commands toc-org-enable
-  :init (add-hook 'org-mode-hook 'toc-org-enable))
+  :hook (org-mode . toc-org-mode))
 #+end_src
  
 
-** Enabling Org Bullets
+** Enabling Org Indentation
 
 #+begin_src emacs-lisp
-(add-hook 'org-mode-hook 'org-indent-mode)
-(use-package org-bullets
-  :ensure t
-)
-(add-hook 'org-mode-hook (lambda () (org-bullets-mode 1)))
+;; org-modern handles heading bullets & fold stars; keep org-indent-mode only
+(add-hook 'org-mode-hook #'org-indent-mode)
 #+end_src
 
 
@@ -1180,19 +1198,42 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
                        "Insert Nix block"
                        'org-tempo-tags)
 
+(tempo-define-template "rust"
+                       '("#+begin_src rust"
+                         n p n
+                         "#+end_src")
+                       "<rs"
+                       "Insert Rust block"
+                       'org-tempo-tags)
+
+(tempo-define-template "go"
+                       '("#+begin_src go"
+                         n p n
+                         "#+end_src")
+                       "<go"
+                       "Insert Go block"
+                       'org-tempo-tags)
+
 #+end_src
 
 
 ** MODERN ORG
 #+begin_src emacs-lisp
+;; Define TODO keywords & faces before org-modern references them
+(setq org-todo-keywords
+      '((sequence "TODO(t)" "DOING(s)" "BLOCKED(b)" "|" "DONE(d)" "CANCELLED(c)")))
+
+(setq org-todo-keyword-faces
+      '(("TODO"      . (:foreground "white" :background "#FF5964"     :weight bold))
+        ("DOING"     . (:foreground "black" :background "#FFF4AD"     :weight bold))
+        ("BLOCKED"   . (:foreground "white" :background "DarkOrange3" :weight bold))
+        ("DONE"      . (:foreground "white" :background "#ABD1B5"     :weight bold))
+        ("CANCELLED" . (:foreground "white" :background "DimGray"     :weight bold))))
+
 (use-package org-modern
   :ensure t
   :hook (org-mode . org-modern-mode)
   :config
-  ;; Customize as needed
-  (modify-all-frames-parameters
-   '((right-divider-width . 0)
-     (internal-border-width . 0)))
   (dolist (face '(window-divider
                   window-divider-first-pixel
                   window-divider-last-pixel))
@@ -1219,10 +1260,9 @@ https://emacsredux.com/blog/2026/04/07/stealing-from-the-best-emacs-configs/
 
 (use-package org-modern-indent
   :ensure (:host github :repo "jdtsmith/org-modern-indent")
-  :hook (org-mode . org-modern-indent-mode)
-  :config ; add late to hook
-  (org-modern-indent-mode 1)
-  (add-hook 'org-mode-hook #'org-modern-indent-mode t))
+  :init
+  ;; Add late to org-mode-hook so it runs after org-indent-mode
+  (add-hook 'org-mode-hook #'org-modern-indent-mode 90))
 #+end_src
 
 ** OLIVETTI (Centering)
@@ -1290,8 +1330,26 @@ Calling again while in override mode turns off the override and resumes auto beh
 
 ** ORG-AGENDA
 #+begin_src emacs-lisp
+(defvar my/notes-dir (expand-file-name "~/Notes")
+  "Root directory for Org notes, agenda, and bibliography.")
+
+(unless (file-directory-p my/notes-dir)
+  (message "WARNING: Notes directory not found: %s (org-agenda/org-roam/citar disabled until created)"
+           my/notes-dir)
+  (display-warning 'init
+                   (format "Notes directory not found: %s (org-agenda/org-roam/citar will stay disabled until it exists)"
+                           my/notes-dir)
+                   :warning))
+
 (with-eval-after-load 'org
-  (setq org-agenda-files (directory-files-recursively "~/Notes/Agenda" "\\.org$"))
+  (let ((agenda-dir (expand-file-name "Agenda" my/notes-dir)))
+    (if (file-directory-p agenda-dir)
+        (setq org-agenda-files (directory-files-recursively agenda-dir "\\.org$"))
+      (setq org-agenda-files nil)
+      (when (file-directory-p my/notes-dir)
+        (display-warning 'init
+                         (format "Org agenda directory not found: %s" agenda-dir)
+                         :warning))))
   (setq org-agenda-skip-timestamp-if-done t
         org-agenda-skip-deadline-if-done t
         org-agenda-skip-scheduled-if-done t
@@ -1301,17 +1359,6 @@ Calling again while in override mode turns off the override and resumes auto beh
         org-agenda-start-day "+0d")
   (setq org-agenda-current-time-string "")
   (setq org-agenda-time-grid '((daily) () "" "")))
-
-(setq org-todo-keywords
-      '((sequence "TODO(t)" "DOING(s)" "|" "DONE(d)" )))
-
-(setq org-todo-keyword-faces
-      '(("TODO"      . (:foreground "white" :background "#FF5964"     :weight bold))
-        ("DOING"   . (:foreground "black" :background "#FFF4AD"           :weight bold))
-        ("BLOCKED"   . (:foreground "white" :background "DarkOrange3"    :weight bold))
-        ("DONE"      . (:foreground "white" :background "#ABD1B5"    :weight bold))
-        ("CANCELLED" . (:foreground "white" :background "DimGray"        :weight bold)) 
-	))
 #+end_src
 
 ** TODO ORG-SUPERTAG
@@ -1484,8 +1531,12 @@ DEADLINE: %^t
   (setq org-roam-file-extensions '("org" "md"))
   ;; Activate md-roam-mode
   (md-roam-mode 1)
-  (org-roam-db-autosync-mode 1)
-)
+  (if (file-directory-p org-roam-directory)
+      (org-roam-db-autosync-mode 1)
+    (display-warning 'init
+                     (format "Org-roam directory not found: %s (autosync skipped)"
+                             org-roam-directory)
+                     :warning)))
   ;; (md-roam-file-extension "md")  ; or "markdown"
   ;; Optional: Add markdown capture template
   ;; (add-to-list 'org-roam-capture-templates
@@ -1819,7 +1870,7 @@ Lifted from  https://ag91.github.io/blog/2021/03/12/find-org-roam-notes-via-thei
           ;; Set the divider width to 1 to make it visible
           :right-divider-width 10
           ))
-  (spacious-padding-mode 15)
+  (spacious-padding-mode 1)
   (define-key global-map (kbd "<f8>") #'spacious-padding-mode)
   )
 #+end_src
@@ -2057,7 +2108,8 @@ Nicer M-x menu
   (setq completion-styles '(orderless basic))
   (setq completion-category-defaults nil)
   (setq completion-category-overrides 
-        '((file (styles partial-completion orderless))))) 
+        '((file (styles partial-completion orderless))
+          (lsp-capf (styles orderless))))) 
 #+end_src
 
 
@@ -2239,7 +2291,7 @@ Enabling Frequency + Recency Sorting of options in vertico
 ** GREASE
 #+begin_src emacs-lisp
 (use-package grease
-  :ensure (:host github :repo "https://github.com/mwac-dev/grease.el")
+  :ensure (:host github :repo "mwac-dev/grease.el")
   :commands (grease-open grease-toggle grease-here)
   ;; Icons are enabled by default if nerd-icons is available
   ;; Sorting defaults to 'type (directories first, then files)
@@ -2247,8 +2299,10 @@ Enabling Frequency + Recency Sorting of options in vertico
   )
 
 (defun my/find-file-open-dir-in-grease (orig-fn filename &optional wildcards)
-  "Open directories in grease instead of dired."
-  (if (file-directory-p filename)
+  "Open local directories in grease instead of dired."
+  (if (and (stringp filename)
+           (not (file-remote-p filename))
+           (file-directory-p filename))
       (grease-open filename)
     (funcall orig-fn filename wildcards)))
 
@@ -2290,10 +2344,31 @@ Language Modes that I need to install manually
 (use-package kdl-mode
   :ensure t
   :mode "\\.kdl\\'")
+
+;; Rust (built-in Emacs 30 tree-sitter mode + Cargo transient helper)
+(use-package rust-ts-mode
+  :ensure nil
+  :mode "\\.rs\\'")
+
+(use-package cargo-transient
+  :ensure t
+  :commands (cargo-transient))
+
+;; Go (built-in Emacs 30 tree-sitter mode)
+(use-package go-ts-mode
+  :ensure nil
+  :mode "\\.go\\'"
+  :hook (go-ts-mode . (lambda ()
+                        (setq-local tab-width 4)
+                        (setq-local go-ts-mode-indent-offset 4))))
 #+end_src
 
 ** Syntax Parsing - Treesitter
 #+begin_src emacs-lisp
+;; Max tree-sitter syntax highlighting (level 4 enables property/variable/parameter/bracket faces,
+;; which nix-ts-mode puts in level 4 so Nix files and Org-babel Nix blocks actually get full colors)
+(setq treesit-font-lock-level 4)
+
 (use-package treesit-auto
   :custom
   (treesit-auto-install 'prompt)
@@ -2311,7 +2386,11 @@ Modern on-the-fly syntax checking extension for GNU Emacs
   :ensure t
   :hook ((prog-mode . flycheck-mode)
          (sh-mode . flycheck-mode)
-         (yaml-mode . flycheck-mode)))
+         (bash-ts-mode . flycheck-mode)
+         (yaml-mode . flycheck-mode)
+         (yaml-ts-mode . flycheck-mode))
+  :custom
+  (flycheck-emacs-lisp-load-path 'inherit))
 #+end_src
 
 ** Yasnippet
@@ -2335,111 +2414,181 @@ Modern on-the-fly syntax checking extension for GNU Emacs
 *** LSP Mode
 #+begin_src emacs-lisp
 ;; Completion frontend: Corfu (used for LSP completion-at-point)
-;; LSP backend: lsp-mode + lsp-pyright + flutter tools
+;; Diagnostics: Flycheck (with LSP diagnostics + add-on linters like ruff / golangci-lint / clippy)
+;; Formatting: automatic LSP format-on-save (+ organize-imports for Go), with Apheleia available on demand
 (use-package lsp-mode
   :ensure t
   :commands (lsp lsp-deferred)
   :hook ((python-mode . lsp-deferred)
+         (python-ts-mode . lsp-deferred)
+         (rust-ts-mode . lsp-deferred)
+         (rust-mode . lsp-deferred)
+         (go-ts-mode . lsp-deferred)
+         (go-mode . lsp-deferred)
+         (nix-ts-mode . lsp-deferred)
+         (nix-mode . lsp-deferred)
          (dart-mode . lsp-deferred)
-	 (LaTeX-mode . lsp-deferred)
-	 (typescript-ts-mode . lsp-deferred)
+         (typescript-ts-mode . lsp-deferred)
          (tsx-ts-mode . lsp-deferred)
          (js-ts-mode . lsp-deferred)
-	 (latex-mode . lsp-deferred)
-         (lsp-completion-mode . corfu-setup-lsp)
-	 (lsp-mode . my/lsp-leader-keys))
+         (csharp-ts-mode . lsp-deferred)
+         (csharp-mode . lsp-deferred)
+         (ess-r-mode . lsp-deferred)
+         (bash-ts-mode . lsp-deferred)
+         (sh-mode . lsp-deferred)
+         (yaml-ts-mode . lsp-deferred)
+         (yaml-mode . lsp-deferred)
+         (json-ts-mode . lsp-deferred)
+         (LaTeX-mode . lsp-deferred)
+         (latex-mode . lsp-deferred)
+         (lsp-completion-mode . my/lsp-corfu-setup)
+         (lsp-mode . lsp-enable-which-key-integration)
+         (lsp-mode . my/lsp-leader-keys))
   :custom
-  (lsp-completion-provider :none)
+  (lsp-completion-provider :none) ;; Corfu handles completion UI
+  (lsp-diagnostics-provider :flycheck)
   (lsp-enable-symbol-highlighting t)
   (lsp-headerline-breadcrumb-enable nil)
+  (lsp-inlay-hint-enable t)
+  (lsp-idle-delay 0.3)
+  (lsp-log-io nil)
+  ;; Prefer csharp-ls over omnisharp and basedpyright+ruff over pyls/pylsp
+  (lsp-disabled-clients '(omnisharp pyls pylsp))
+  ;; Nix (nil)
+  (lsp-nix-nil-formatter ["nixfmt"])
+  ;; Rust (rust-analyzer + clippy linting)
+  (lsp-rust-server 'rust-analyzer)
+  (lsp-rust-analyzer-cargo-watch-command "clippy")
+  (lsp-rust-analyzer-check-all-targets t)
+  (lsp-rust-analyzer-display-chaining-hints t)
+  (lsp-rust-analyzer-display-parameter-hints t)
+  ;; Go (gopls + staticcheck + gofumpt)
+  (lsp-go-use-gofumpt t)
+  (lsp-go-analyses '((unusedparams . t)
+                     (shadow . t)
+                     (nilness . t)
+                     (unusedwrite . t)
+                     (useany . t)))
   :init
-  ;; Define BEFORE hooks run
-  (defun corfu-setup-lsp ()
-    "Use orderless completion style with lsp-capf."
-    (setf (alist-get 'styles (alist-get 'lsp-capf completion-category-defaults))
-          '(orderless)))
+  (defun my/lsp-corfu-setup ()
+    "Wrap `lsp-completion-at-point' with `cape-capf-buster' for reliable Corfu + Orderless filtering."
+    (when (fboundp 'cape-capf-buster)
+      (setq-local completion-at-point-functions
+                  (list (cape-capf-buster #'lsp-completion-at-point)))))
   :config
-  (when (require 'corfu-capf nil t))
+  (defun my/lsp-format-before-save ()
+    "Format buffer (and organize Go imports) via LSP before saving."
+    (when (and (bound-and-true-p lsp-mode)
+               (not (bound-and-true-p apheleia-mode)))
+      (condition-case err
+          (progn
+            (when (derived-mode-p 'go-mode 'go-ts-mode)
+              (ignore-errors (lsp-organize-imports)))
+            (when (lsp-feature? "textDocument/formatting")
+              (lsp-format-buffer)))
+        (error (message "LSP format skipped: %s" (error-message-string err))))))
+  (add-hook 'before-save-hook #'my/lsp-format-before-save)
+
   (defun my/lsp-leader-keys ()
     (general-define-key
      :states '(normal visual)
      :keymaps 'local
      :prefix "SPC"
      "l r" '(lsp-rename :wk "Rename")
-     "l c" '(lsp-execute-code-action :wk "Rename")
+     "l c" '(lsp-execute-code-action :wk "Code Action")
+     "l =" '(lsp-format-buffer :wk "Format Buffer")
+     "l F" '(apheleia-format-buffer :wk "Apheleia Format")
+     "l o" '(lsp-organize-imports :wk "Organize Imports")
      "l d" '(lsp-ui-doc-show :wk "Doc Show")
      "l D" '(lsp-ui-doc-glance :wk "Doc Glance")
-     "l R" '(lsp-workspace-restart :wk "Restart")
+     "l R" '(lsp-workspace-restart :wk "Restart LSP")
      "l f" '(lsp-ui-doc-focus-frame :wk "Doc Focus")
      "l u" '(lsp-ui-doc-unfocus-frame :wk "Doc Unfocus")
-     "l h" '(lsp-ui-doc-hide :wk "Doc Hide")))
-  )
+     "l h" '(lsp-ui-doc-hide :wk "Doc Hide")
+     "l e" '(flycheck-list-errors :wk "List Diagnostics")
+     "l i" '(lsp-inlay-hints-mode :wk "Toggle Inlay Hints")
+     "l C" '(cargo-transient :wk "Cargo Menu"))
+    (general-define-key
+     :states 'normal
+     :keymaps 'local
+     "g d" #'lsp-find-definition
+     "g r" #'lsp-find-references
+     "g i" #'lsp-find-implementation
+     "g t" #'lsp-find-type-definition
+     "K"   #'lsp-ui-doc-glance)))
 
 (use-package lsp-ui
   :ensure t
-  :after lsp-mode)
+  :after lsp-mode
+  :custom
+  (lsp-ui-doc-show-with-cursor nil)
+  (lsp-ui-doc-show-with-mouse nil))
 
-;;python
+;; Optional external formatter (prettier, shfmt, nixfmt, etc.) on demand
+(use-package apheleia
+  :ensure t
+  :commands (apheleia-mode apheleia-format-buffer))
+
+;; Python (basedpyright + built-in lsp-ruff add-on when `ruff` is installed)
 (use-package lsp-pyright
   :ensure t
   :after lsp-mode
-  :hook (python-mode . (lambda ()
-                         (require 'lsp-pyright nil t)
-                         (lsp-deferred)))
   :custom
-  (lsp-pyright-type-check-on-save t)
+  (lsp-pyright-langserver-command "basedpyright")
+  (lsp-pyright-type-checking-mode "standard")
   (lsp-pyright-use-library-code-for-types t))
 
-;;dart
+;; Dart / Flutter
 (use-package lsp-dart
   :ensure t
   :after lsp-mode
-  :hook (dart-mode . lsp-deferred)
   :custom
-  (lsp-dart-project-root-detection-files ["pubspec.yaml" "pubspec.yml"])
-  )
+  (lsp-dart-project-root-detection-files ["pubspec.yaml" "pubspec.yml"]))
 #+end_src
 
 *** LSP Bridge
 #+begin_src emacs-lisp
 (use-package lsp-bridge
-  :ensure '(lsp-bridge :type git 
-                       :host github :repo "manateelazycat/lsp-bridge"
-		       :files (:defaults "*.el" "*.py" "acm" "core" "langserver" "multiserver" "resources")
-		       :build (:not compile))
-  :hook (
-         (org-mode . lsp-bridge-mode)
-	 )
+  :ensure (lsp-bridge :type git
+                      :host github :repo "manateelazycat/lsp-bridge"
+                      :files (:defaults "*.el" "*.py" "acm" "core" "langserver" "multiserver" "resources")
+                      :build (:not compile))
+  :hook ((org-mode . my/org-lsp-bridge-setup))
   :init
-  (setq lsp-bridge-enable-auto-import t)
-  (setq lsp-bridge-enable-diagnostics nil 
-	lsp-bridge-enable-signature-help nil
-	lsp-bridge-enable-hover-diagnostic nil
-	lsp-bridge-enable-auto-format-code nil
-	lsp-bridge-enable-completion-in-minibuffer nil
-	lsp-bridge-enable-org-babel t   ;; enable completion in org-babel src blocks
-	lsp-bridge-use-popup t
-	lsp-bridge-python-lsp-server "basedpyright"
-	lsp-bridge-nix-lsp-server "nil"
-	lsp-bridge-csharp-lsp-server "csharp-ls"
-	)
-  ;; (setq lsp-bridge-enable-debug t) 
-  ;; (setq lsp-bridge-log-level 'debug)
-  (setq acm-enable-jupyter t
-	acm-enable-yas t
-	acm-enable-org-roam t
-	acm-enable-elisp t
-	)
+  (setq lsp-bridge-user-langserver-dir
+        (expand-file-name "~/.dotfiles/emacs/lsp-bridge-config/langserver")
+        lsp-bridge-user-multiserver-dir
+        (expand-file-name "~/.dotfiles/emacs/lsp-bridge-config/multiserver")
+        lsp-bridge-enable-auto-import t
+        lsp-bridge-enable-diagnostics nil
+        lsp-bridge-enable-signature-help nil
+        lsp-bridge-enable-hover-diagnostic nil
+        lsp-bridge-enable-auto-format-code nil
+        lsp-bridge-enable-completion-in-minibuffer nil
+        lsp-bridge-enable-org-babel t   ;; enable completion in org-babel src blocks
+        lsp-bridge-use-popup t
+        lsp-bridge-python-lsp-server "basedpyright"
+        lsp-bridge-nix-lsp-server "nil"
+        lsp-bridge-csharp-lsp-server "csharp-ls"
+        acm-enable-jupyter t
+        acm-enable-yas t
+        acm-enable-org-roam t
+        acm-enable-elisp t)
+  (defun my/org-lsp-bridge-setup ()
+    "Enable lsp-bridge in Org while disabling Corfu so ACM and Corfu don't clash."
+    (when (bound-and-true-p corfu-mode)
+      (corfu-mode -1))
+    (lsp-bridge-mode 1))
   :config
-  ;; (add-to-list 'lsp-bridge-multi-lang-server-mode-list '(latex-mode . "latex_ltex2"))
-  (add-to-list 'lsp-bridge-multi-lang-server-mode-list '(LaTeX-mode . "latex_ltex2"))
-  )
-;;org-babel support
+  (add-to-list 'lsp-bridge-multi-lang-server-mode-list '(LaTeX-mode . "latex_ltex2")))
+
+;; Org-babel language mappings (values are mode names WITHOUT the `-mode` suffix)
 (with-eval-after-load 'org
   (add-to-list 'org-src-lang-modes '("jupyter-python" . python))
-  (add-to-list 'org-src-lang-modes '("jupyter-R" . ess-r-mode))
-  (add-to-list 'org-src-lang-modes '("nix" . nix))
-  )
+  (add-to-list 'org-src-lang-modes '("jupyter-R" . ess-r))
+  (add-to-list 'org-src-lang-modes '("nix" . nix-ts))
+  (add-to-list 'org-src-lang-modes '("rust" . rust-ts))
+  (add-to-list 'org-src-lang-modes '("go" . go-ts)))
 
 (with-eval-after-load 'lsp-bridge
   (require 'acm-backend-elisp)
@@ -2449,7 +2598,7 @@ Modern on-the-fly syntax checking extension for GNU Emacs
 ** Corfu
 #+begin_src emacs-lisp
 (use-package corfu
-  :ensure (:host github :repo "minad/corfu" :ref "856171ac98c3aaa629caa011be7cd3a9405e6e0f")
+  :ensure t
   :custom
   (corfu-cycle t)
   (corfu-auto t)
@@ -2467,15 +2616,12 @@ Modern on-the-fly syntax checking extension for GNU Emacs
    ("M-d"   . corfu-info-documentation) ; show docs for candidate
    ("M-l"   . corfu-info-location)      ; jump to definition of candidate
    ("C-g"   . corfu-quit))
-  ;; Prefer capf-based completion, which lsp-mode provides via :capf
-  ;; (completion-at-point-functions '(corfu-capf-completion-at-point))
   :init
   (global-corfu-mode 1)
-  (corfu-popupinfo-mode 1)
-  )
+  (corfu-popupinfo-mode 1))
 
 (use-package cape
-  :ensure (:host github :repo "minad/cape" :ref "2e15e1909754752f66096dde1b8d639d6eb25f35")
+  :ensure t
   :after corfu
   :init
   (setopt text-mode-ispell-word-completion nil)
@@ -2483,8 +2629,7 @@ Modern on-the-fly syntax checking extension for GNU Emacs
         (delq 'ispell-completion-at-point completion-at-point-functions))
   :config
   ;; Add cape-dict for dictionary completions
-  (add-hook 'completion-at-point-functions 'cape-dict)
-  )
+  (add-hook 'completion-at-point-functions 'cape-dict))
 #+end_src
 
 ** Indent Bars
@@ -2496,15 +2641,38 @@ Modern on-the-fly syntax checking extension for GNU Emacs
   (indent-bars-treesit-support t)
   (indent-bars-prefer-character t)
   (indent-bars-treesit-ignore-blank-lines-types '("module"))
-  ;; Add other languages as needed; check the wiki
-  (indent-bars-treesit-scope '((python function_definition class_definition for_statement
-	  if_statement with_statement while_statement)))
-  ;; Note: wrap likely not be needed if no-descend-list is enough
-  ;;(indent-bars-treesit-wrap '((python argument_list parameters ; for python, as an example
-  ;;				      list list_comprehension
-  ;;				      dictionary dictionary_comprehension
-  ;;				      parenthesized_expression subscript)))
-  :hook ((prog-mode) . indent-bars-mode))
+  (indent-bars-treesit-scope
+   '((python function_definition class_definition for_statement
+             if_statement with_statement while_statement)
+     (rust function_item struct_item enum_item impl_item trait_item
+           for_expression while_expression if_expression match_expression)
+     (go function_declaration method_declaration type_declaration
+         for_statement if_statement switch_statement select_statement)
+     (typescript function_declaration class_declaration method_definition
+                 if_statement for_statement)
+     (tsx function_declaration class_declaration method_definition
+          if_statement for_statement jsx_element)
+     (javascript function_declaration class_declaration method_definition
+                 if_statement for_statement)
+     (nix attrset_expression let_expression function_expression)
+     (c_sharp class_declaration method_declaration namespace_declaration
+              if_statement for_statement foreach_statement)))
+  :hook ((prog-mode) . my/indent-bars-maybe-enable)
+  :init
+  (defun my/indent-bars-maybe-enable ()
+    "Enable `indent-bars-mode' only in real buffers, not hidden fontification buffers.
+Running `indent-bars-mode' inside Org's hidden ` *org-src-fontification:*'
+buffers hijacks `font-lock-fontify-region-function' (`indent-bars--fontify')
+and breaks native Org-babel syntax highlighting after the first src block."
+    (unless (string-prefix-p " " (buffer-name))
+      (indent-bars-mode 1))))
+
+;; Also keep other UI/lint minor modes out of hidden Org fontification buffers
+(dolist (fn '(flycheck-mode olivetti-mode git-gutter-mode outline-indent-minor-mode))
+  (advice-add fn :around
+              (lambda (orig &rest args)
+                (unless (string-prefix-p " " (buffer-name))
+                  (apply orig args)))))
 #+end_src
 
 ** Jupyter
@@ -2595,12 +2763,19 @@ Modern on-the-fly syntax checking extension for GNU Emacs
   :hook 
   ((python-mode . outline-indent-minor-mode)
    (python-ts-mode . outline-indent-minor-mode)
+   (rust-ts-mode . outline-indent-minor-mode)
+   (go-ts-mode . outline-indent-minor-mode)
+   (typescript-ts-mode . outline-indent-minor-mode)
+   (tsx-ts-mode . outline-indent-minor-mode)
+   (js-ts-mode . outline-indent-minor-mode)
+   (csharp-ts-mode . outline-indent-minor-mode)
    (java-mode . outline-indent-minor-mode)
    (java-ts-mode . outline-indent-minor-mode)
    (dart-mode . outline-indent-minor-mode)
    (yaml-mode . outline-indent-minor-mode)
    (yaml-ts-mode . outline-indent-minor-mode) 
    (nix-mode . outline-indent-minor-mode)
+   (nix-ts-mode . outline-indent-minor-mode)
    (emacs-lisp-mode . outline-indent-minor-mode))
   :custom
   (outline-indent-ellipsis " ..."))
@@ -2745,8 +2920,14 @@ Modern on-the-fly syntax checking extension for GNU Emacs
          ("M-b" . citar-insert-preset))
   :custom
 
-  ;; Point to your bibliography files
-  (citar-bibliography '("~/Notes/Files/Library.bib"))
+  ;; Point to your bibliography files (only when present so new machines don't error)
+  (citar-bibliography
+   (let ((bib (expand-file-name "~/Notes/Files/Library.bib")))
+     (if (file-exists-p bib)
+         (list bib)
+       (when (file-directory-p (expand-file-name "~/Notes"))
+         (display-warning 'init (format "Bibliography file not found: %s" bib) :warning))
+       nil)))
   
   ;; PDF and note directories for academic papers
   (citar-library-paths '("~/Notes/Files/"))
@@ -2871,20 +3052,65 @@ Modern on-the-fly syntax checking extension for GNU Emacs
   :defer t
   :commands (gptel gptel-send gptel-menu gptel-rewrite)
   :config
-  (setq gptel-log-level 'debug
+  (setq gptel-log-level nil
         gptel-include-reasoning t
-        gptel-max-tokens nil)
-  (setq gptel-log-level 'debug)
-  (setq gptel-default-mode 'org-mode)
-
-  (setq gptel-agent-skill-dirs "~/dotfiles/skills/.agents/skills/")
-
-  (setq gptel-curl-extra-args
+        gptel-max-tokens nil
+        gptel-default-mode 'org-mode
+        gptel-agent-skill-dirs '("~/.agents/skills/" "~/.pi/agent/skills/")
+        gptel-curl-extra-args
         '("--retry" "5"
           "--retry-delay" "2"
           "--retry-max-time" "60"
           "--retry-all-errors"))
-  
+
+  (defvar-local my/opencode-session-id nil
+    "Stable per-buffer session ID sent in `x-opencode-session' for OpenCode Go.")
+
+  (defun my/opencode-generate-uuid ()
+    "Generate a random UUIDv4 string without external dependencies."
+    (let ((hex (md5 (format "%s-%s-%s-%s"
+                            (emacs-pid) (current-time) (random) (buffer-name)))))
+      (format "%s-%s-4%s-a%s-%s"
+              (substring hex 0 8)
+              (substring hex 8 12)
+              (substring hex 13 16)
+              (substring hex 17 20)
+              (substring hex 20 32))))
+
+  (defun my/opencode-api-key ()
+    "Resolve OpenCode API key from env, `opencode-api', sops-nix secret, or auth-source."
+    (or (let ((env-key (getenv "OPENCODE_API_KEY")))
+          (and env-key (not (string-empty-p env-key)) env-key))
+        (and (bound-and-true-p opencode-api)
+             (stringp opencode-api)
+             (not (string-empty-p opencode-api))
+             opencode-api)
+        (cl-loop for path in (list
+                              (expand-file-name
+                               "secrets/opencode_go"
+                               (or (getenv "XDG_RUNTIME_DIR")
+                                   (format "/run/user/%d" (user-uid))))
+                              (expand-file-name "~/.config/sops-nix/secrets/opencode_go"))
+                 when (file-readable-p path)
+                 return (with-temp-buffer
+                          (insert-file-contents path)
+                          (string-trim (buffer-string))))
+        (when (fboundp 'gptel-api-key-from-auth-source)
+          (ignore-errors (gptel-api-key-from-auth-source "opencode.ai")))))
+
+  (defun my/opencode-header (info)
+    "Build HTTP headers for OpenCode Go, including `x-opencode-session'."
+    (let* ((buf (or (plist-get info :buffer) (current-buffer)))
+           (session-id (with-current-buffer buf
+                         (or my/opencode-session-id
+                             (setq my/opencode-session-id
+                                   (my/opencode-generate-uuid)))))
+           (key (gptel--get-api-key)))
+      (append
+       (when key `(("Authorization" . ,(concat "Bearer " key))))
+       `(("x-opencode-session" . ,session-id)
+         ("x-opencode-client" . "gptel")))))
+
   (defvar azure
     (gptel-make-openai "Azure"
       :host "emacs-resource.services.ai.azure.com"
@@ -2892,31 +3118,38 @@ Modern on-the-fly syntax checking extension for GNU Emacs
       :endpoint "/openai/v1/chat/completions"
       :stream t
       :models '((Kimi-K2.6-1) (DeepSeek-V4-Flash))
-      :key azure-api))
+      :key (lambda () azure-api)))
 
-  (defvar openrouter 
+  (defvar openrouter
     (gptel-make-openai "OpenRouter"
       :host "openrouter.ai"
-      ;; :protocol "https"
       :endpoint "/api/v1/chat/completions"
       :stream t
       :models '((google/gemma-4-31b-it:free) (deepseek/deepseek-v4-flash))
-      :key openrouter-api))
-  
-  (defvar opencode
-    (gptel-make-openai "OpenCode"
-      :host "opencode.ai"
-      :endpoint "/zen/go/v1/chat/completions"
-      :stream t
-      :models '(glm-5.3-flash
-		deepseek-v4.1-flash)
-      :header #'my/opencode-header
-      :key (getenv "OPENCODE_API_KEY")
-      ))
-  (setq gptel-backend opencode
-        gptel-model 'deepseek-v4.1-flash )
-  )
+      :key (lambda () openrouter-api)))
 
+  (defvar opencode-go
+    (gptel-make-openai "OpenCode-Go"
+      :host "opencode.ai"
+      :protocol "https"
+      :endpoint "/inference/go/openai/v1/chat/completions"
+      :stream t
+      :models '(deepseek-v4.1-flash
+                deepseek-v4-pro
+                glm-5.3-flash
+                glm-5.3
+                kimi-k3
+                kimi-k3.1-pro
+                kimi-k2.7-code
+                minimax-m3.1-flash
+                mimo-v2.6-pro
+                mimo-v2.6-flash
+                beam-free)
+      :header #'my/opencode-header
+      :key #'my/opencode-api-key))
+
+  (setq gptel-backend opencode-go
+        gptel-model 'deepseek-v4.1-flash))
 #+end_src
 
 #+RESULTS:
@@ -2969,7 +3202,7 @@ Modern on-the-fly syntax checking extension for GNU Emacs
                :env (:x-api-key ,exa-api)))
      ))
   :config
-  (setq-local jsonrpc-default-request-timeout 200)
+  (setq jsonrpc-default-request-timeout 200)
   :init
   (require 'gptel-integrations)
   )
@@ -2989,11 +3222,15 @@ Modern on-the-fly syntax checking extension for GNU Emacs
 * TODO NANO CALENDAR
 
 
-* DIRENV MODE
+* ENVRC (DIRENV)
 
 #+begin_src emacs-lisp
-(use-package direnv
-  :ensure t)
+;; Buffer-local direnv integration for per-project Nix devshells
+;; Hooked late on after-init so it runs before LSP/flycheck look up executables
+(use-package envrc
+  :ensure t
+  :init
+  (add-hook 'after-init-hook #'envrc-global-mode 90))
 #+end_src
 
 
@@ -3005,7 +3242,7 @@ Modern on-the-fly syntax checking extension for GNU Emacs
 returns an alist of (type . resource) pairs."
   (let ((resources '()))
     (dolist (type citar-open-resources)
-      (when-let ((resource (citar--get-resource citekey type)))
+      (when-let* ((resource (citar--get-resource citekey type)))
         (push (cons type resource) resources)))
     (nreverse resources)))
 
@@ -3071,69 +3308,7 @@ Preserves existing entries to avoid overwriting."
       ;; Add new entries only
       (maphash (lambda (citekey _entry-data)
                  (unless (gethash citekey existing-citekeys)
-                   (let ((pdf-paths (my-get-citar-pdf-paths citekey)))
-                     (if pdf-paths
-                         ;; Create one entry per PDF file
-                         (dolist (pdf-path pdf-paths)
-                           (message "Path: %s" pdf-path)
-                           (let ((entry `((id . ,entry-id)
-                                          (citekey . ,citekey)
-                                          (pdf_file_path . ,pdf-path)
-                                          (OCRconverted . :json-false))))
-                             (insert (json-encode entry))
-                             (insert "\n")
-                             (setq entry-id (1+ entry-id))))))))
-               all-entries))
-    
-    (message "Exported %d citar entries to %s" 
-             (hash-table-count all-entries) output-file)))
-#+end_src 
-
-
-#+begin_src emacs-lisp
-(defun my-export-citar-to-jsonl ()
-  "Export all citar entries to JSONL file in ~/Notes.
-Each line contains: id, citekey, pdf file path, and OCRconverted flag.
-Preserves existing entries to avoid overwriting."
-  (interactive)
-  (let* ((output-file (expand-file-name "~/Notes/citar-entries.jsonl"))
-         (existing-citekeys (make-hash-table :test 'equal))
-         (existing-entries '())
-         (all-entries (citar-get-entries))
-         (entry-id 0))
-    
-    ;; Read existing entries if file exists
-    (when (file-exists-p output-file)
-      (with-temp-buffer
-        (insert-file-contents output-file)
-        (goto-char (point-min))
-        (while (not (eobp))
-          (let* ((line (buffer-substring-no-properties 
-                        (line-beginning-position) 
-                        (line-end-position)))
-                 (json-object (ignore-errors (json-read-from-string line))))
-            (when json-object
-              (let ((citekey (cdr (assoc 'citekey json-object))))
-                (when citekey
-                  (puthash citekey t existing-citekeys)
-                  (push json-object existing-entries)
-                  (setq entry-id (max entry-id (1+ (cdr (assoc 'id json-object)))))))))
-          (forward-line 1))))
-    
-    ;; Reverse to maintain original order
-    (setq existing-entries (nreverse existing-entries))
-    
-    ;; Process all citekeys
-    (with-temp-file output-file
-      ;; Write existing entries first
-      (dolist (entry existing-entries)
-        (insert (json-encode entry))
-        (insert "\n"))
-      
-      ;; Add new entries only
-      (maphash (lambda (citekey _entry-data)
-                 (unless (gethash citekey existing-citekeys)
-                   (when-let ((pdf-path (my-get-citar-pdf-path citekey)))
+                   (when-let* ((pdf-path (my-get-citar-pdf-path citekey)))
                      (message "Path: %s" pdf-path)
                      (let ((entry `((id . ,entry-id)
                                     (citekey . ,citekey)
@@ -3146,7 +3321,6 @@ Preserves existing entries to avoid overwriting."
     
     (message "Exported %d citar entries to %s" 
              (hash-table-count all-entries) output-file)))
-
 #+end_src
 
 
@@ -3275,9 +3449,11 @@ Preserves existing entries to avoid overwriting."
 
   (leader-key
     "a" '(:ignore t :wk "Agenda")
-    "a o" '(nano-agenda :wk "Open Agenda")
-    "a p" '(nano-agenda-popup :wk "Open Agenda popup")
+    "a o" '(org-agenda :wk "Open Agenda")
     )
+
+  (leader-key
+    "l" '(:ignore t :wk "LSP"))
 
   (leader-key
     "b" '(:ignore t :wk "buffer/bookmarks")
@@ -3309,8 +3485,8 @@ Preserves existing entries to avoid overwriting."
   (leader-key
     "g" '(:ignore t :wk "GPTEL")
     "g a" '(gptel-add :wk "Add to Context")
-    "g q" '(gptel-agent :wk "Add to Context")
-    "g c" '(gptel-context-remove-all :wk "Open Gptel")
+    "g q" '(gptel-agent :wk "Start GPTEL Agent")
+    "g c" '(gptel-context-remove-all :wk "Clear Context")
     "g f" '(gptel-add-file :wk "Add file to Context")
     "g g" '(gptel-split :wk "Open Gptel")
     "g m" '(gptel-menu :wk "Open Transient Menu")
@@ -3371,6 +3547,8 @@ Preserves existing entries to avoid overwriting."
     
     "o s" '(:ignore t :wk "Insert Source Block Templates")
     "o s r" '(tempo-template-jupyter-R :wk "Insert Jupyter R block")
+    "o s R" '(tempo-template-rust :wk "Insert Rust block")
+    "o s g" '(tempo-template-go :wk "Insert Go block")
     "o s n" '(tempo-template-nix :wk "Insert Nix block")
     "o s j" '(tempo-template-jupyter-python :wk "Insert Jupyter Python block")
     "o s p" '(tempo-template-python :wk "Insert Python block")
@@ -3380,10 +3558,6 @@ Preserves existing entries to avoid overwriting."
 
     "o c" '(:ignore t :wk "Org Capture")
     "o c s" '(org-roam-capture :wk "Org Capture"))  
-
-  (leader-key
-    "fu" '(sudo-edit-find-file :wk "Sudo find file")
-    "fU" '(sudo-edit :wk "Sudo Edit File"))
 
   (leader-key
     "p" '(projectile-command-map :wk "Projectile"))
@@ -3400,20 +3574,19 @@ Preserves existing entries to avoid overwriting."
   (leader-key
     "j" '(:ignore t :wk "Jupyter / Org Babel")
     "j c" '(org-ctrl-c-ctrl-c :wk "Execute Cell")
-    "j k" '(hydra-org-babel/navigate/body :which-key "Babel Naviagte")
-    "j j" '(hydra-org-babel/navigate/body :which-key "Babel Naviagte")
-    "j h" '(consult-org-heading :wk "Describe Key"))
+    "j k" '(hydra-org-babel/navigate/body :which-key "Babel Navigate")
+    "j j" '(hydra-org-babel/navigate/body :which-key "Babel Navigate")
+    "j h" '(consult-org-heading :wk "Org Headings"))
 
   (leader-key
     "t" '(:ignore t :wk "Toggle")
-    "t e" '(direnv-update-directory-environment :wk "Toggle/Update Direnv Environment")
+    "t e" '(envrc-reload :wk "Reload Envrc Environment")
     "t h" '(open-lazygit :wk "Open Lazygit")
     "t g" '(grease-here :wk "Open Grease here")
     "t l" '(display-line-numbers-mode :wk "Toggle line numbers")
-    "t m" '(open-messages-buffer :wk "Toggle Message Buffer ")
-    "t n" '(neotree-toggle :wk "Toggle neotree file viewer")
+    "t m" '(open-messages-buffer :wk "Toggle Message Buffer")
     "t p" '(open-lazygit :wk "Open Lazygit")
-    "t v" '(ghostel-split :wk "Toggle Vterm")
+    "t v" '(ghostel-split :wk "Toggle Terminal")
     "t V" '(ghostel-new-frame :wk "Toggle Terminal new frame")
     "t w" '(shell-command-open-explorer :wk "Open Windows Explorer in pwd")
     "t t" '(visual-line-mode :wk "Toggle truncated lines")

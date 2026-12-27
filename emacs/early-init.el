@@ -1,3 +1,4 @@
+;;; early-init.el --- Early initialization -*- lexical-binding: t; -*-
 (setq inhibit-startup-message t)
 (push '(background-color . "#2E3440") default-frame-alist)
 (setq initial-scratch-message nil)
