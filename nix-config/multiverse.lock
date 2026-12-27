@@ -43,6 +43,12 @@
       "version": "0.28.0",
       "date": "2026-11-21"
     },
+    "devenv": {
+      "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+      "label": "2026-12-16-23bf3288d87f",
+      "version": "2.4.0",
+      "date": "2026-12-16"
+    },
     "firefox": {
       "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
       "label": "2026-11-21-2786a2a72088",
@@ -186,6 +192,12 @@
       "label": "2026-11-21-2786a2a72088",
       "version": "2.5.1",
       "date": "2026-11-21"
+    },
+    "poppler-utils": {
+      "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+      "label": "2026-12-16-23bf3288d87f",
+      "version": "26.11.0",
+      "date": "2026-12-16"
     },
     "proselint": {
       "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",

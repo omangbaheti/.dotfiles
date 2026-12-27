@@ -48,7 +48,6 @@ in
       btop
       fd
       eza
-      devenv
       nix-direnv
       yazi
       diff-so-fancy
@@ -83,8 +82,8 @@ in
       luminance
       #secure boot
       sbctl
-      nvtopPackages.nvidia
+      nvtop
       libva-utils
-      inputs.herdr.packages.${pkgs.system}.default
+      inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 }
