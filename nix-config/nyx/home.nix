@@ -90,7 +90,6 @@
     };
   
   home.file.".pi/agent/settings.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/settings.json";
-  home.file.".pi/agent/keybindings.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/keybindings.json";
   home.file.".pi/agent/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/skills";
   home.file.".agents/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/agents/skills";
   home.file.".pi/agent/extensions".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/extensions";
@@ -146,7 +145,7 @@ function nix-gui-status  { mvs --file multiverse-gui.lock lock status }
   home.packages = (with pkgs;
     [
       inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default     
-      inputs.freesmlauncher.packages.${system}.freesmlauncher  
+      inputs.freesmlauncher.packages.${pkgs.stdenv.hostPlatform.system}.freesmlauncher  
     ]);
 
   # Unity CLI installs to ~/.local/bin; nix-ld (system config) runs the ELF binary.
@@ -181,9 +180,9 @@ function nix-gui-status  { mvs --file multiverse-gui.lock lock status }
       LOMBOK_JAR = "${pkgs.lombok}/share/java/lombok.jar";
     };
   
-  home.file.".emacs.d/early-init.el".source = ../../emacs/early-init.el;
+  home.file.".emacs.d/early-init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/early-init.el";
   home.file.".config/wlr-which-key/config.yaml".source =  config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/wlr-which-key/config.yaml";
-  home.file.".emacs.d/init.el".source = ../../emacs/init.el;
+  home.file.".emacs.d/init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/init.el";
   home.file.".config/niri/config.kdl".source = config.lib.file.mkOutOfStoreSymlink "/home/nyx/.dotfiles/niri/config.kdl";
   home.file.".local/share/vicinae/scripts".source =  config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos/scripts/vicinae";
   home.file.".config/noctalia" = {
@@ -200,6 +199,7 @@ function nix-gui-status  { mvs --file multiverse-gui.lock lock status }
           package = pkgs.orchis-theme;
           name = "Orchis-Dark"; # or "Orchis-Dark", "Orchis-Purple", etc.
         };
+      gtk4.theme = config.gtk.theme;
     };
 
 }

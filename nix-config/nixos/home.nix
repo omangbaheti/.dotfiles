@@ -108,7 +108,7 @@
   home.file.".pi/agent/extensions".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/extensions";
   home.file.".pi/agent/lazypi".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/lazypi";
   home.file.".gemini/config/hooks.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/antigravity/hooks.json";
-  home.file.".pi/extensions-data/estebanforge/pi-antigravity-bridge/prompt-append.md".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/antigravity/prompt-append.md";
+  home.file.".pi/extensions-data/estebanforge/pi-antigravity-bridge/prompt-append.md".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/antigravity/prompt-append.md";  
 
 #   programs.zsh = {
 #     initExtraFirst = ''
@@ -284,6 +284,7 @@
           package = pkgs.orchis-theme;
           name = "orchis-dark"; # or "orchis-dark", "orchis-purple", etc.
         };
+      gtk4.theme = config.gtk.theme;
     };
 
   home.sessionVariables = 
@@ -295,8 +296,8 @@
       libgl_always_indirect = "1";
     };
   
-  home.file.".emacs.d/init.el".source = ../../emacs/init.el;
-  home.file.".emacs.d/early-init.el".source = ../../emacs/early-init.el;
+  home.file.".emacs.d/init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/init.el";
+  home.file.".emacs.d/early-init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/early-init.el";
   dconf.settings."org/gnome/desktop/wm/preferences".button-layout = ":minimize,maximize,close";
   
 

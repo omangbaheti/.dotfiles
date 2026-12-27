@@ -163,8 +163,8 @@ function nix-gui-status  { mvs --file multiverse-gui.lock lock status }
       LOMBOK_JAR = "${pkgs.lombok}/share/java/lombok.jar";
     };
   
-  home.file.".emacs.d/init.el".source = ../../emacs/init.el;
-  home.file.".emacs.d/early-init.el".source = ../../emacs/early-init.el;
+  home.file.".emacs.d/init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/init.el";
+  home.file.".emacs.d/early-init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/early-init.el";
   
   home.file.".config/wlr-which-key/config.yaml".source =  config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/wlr-which-key/config.yaml";
   home.file.".config/niri/config.kdl".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/niri/config.kdl";
@@ -183,5 +183,6 @@ function nix-gui-status  { mvs --file multiverse-gui.lock lock status }
           package = pkgs.orchis-theme;
           name = "Orchis-Dark"; # or "Orchis-Dark", "Orchis-Purple", etc.
         };
+      gtk4.theme = config.gtk.theme;
     };
 }

@@ -158,6 +158,6 @@ function nix-gui-status  { mvs --file multiverse-gui.lock lock status }
       LOMBOK_JAR = "${pkgs.lombok}/share/java/lombok.jar";
     };
   
-  home.file.".emacs.d/early-init.el".source = ../../emacs/early-init.el;
-  home.file.".emacs.d/init.el".source = ../../emacs/init.el;
+  home.file.".emacs.d/early-init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/early-init.el";
+  home.file.".emacs.d/init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/init.el";
 }

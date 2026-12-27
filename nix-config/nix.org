@@ -53,11 +53,7 @@ description = "Unified Flake Config";
 #+begin_src nix 
 inputs = 
   {
-    # Calm base: a release branch only takes backports, so a weekly
-    # `nix flake update nixpkgs` moves a handful of packages, not the world.
-    # Anything you want fresher than this goes in multiverse.lock — see
-    # "Updating Packages" below.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Per-package pins across every nixpkgs revision ever. No inputs of its
     # own, so it adds no nixpkgs to the lock graph.
@@ -71,9 +67,9 @@ inputs =
     
     home-manager = 
       {
-        # Matched to the nixpkgs channel; master is 26.11 and warns about the
-        # mismatch.
-        url = "github:nix-community/home-manager/release-26.05";
+
+        # Matched to nixos-unstable.
+        url = "github:nix-community/home-manager/master";
         inputs.nixpkgs.follows = "nixpkgs";
       };
     
@@ -371,7 +367,6 @@ in
       btop
       fd
       eza
-      devenv
       nix-direnv
       yazi
       diff-so-fancy
@@ -406,9 +401,9 @@ in
       luminance
       #secure boot
       sbctl
-      nvtopPackages.nvidia
+      nvtop
       libva-utils
-      inputs.herdr.packages.${pkgs.system}.default
+      inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 }
 #+end_src
@@ -645,8 +640,8 @@ in
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      # If you want to use JACK applications, uncomment this
-      jack.enable = true;
+      # Deprecated globally; use `pw-jack` from `pipewire.jack` per-app if needed
+      # jack.enable = true;
 
       # use the example session manager (no others are packaged yet so this is enabled by default,
       # no need to redefine it in your config for now)
@@ -843,8 +838,8 @@ in
       LOMBOK_JAR = "${pkgs.lombok}/share/java/lombok.jar";
     };
   
-  home.file.".emacs.d/init.el".source = ../../emacs/init.el;
-  home.file.".emacs.d/early-init.el".source = ../../emacs/early-init.el;
+  home.file.".emacs.d/init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/init.el";
+  home.file.".emacs.d/early-init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/early-init.el";
   
   home.file.".config/wlr-which-key/config.yaml".source =  config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/wlr-which-key/config.yaml";
   home.file.".config/niri/config.kdl".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/niri/config.kdl";
@@ -863,6 +858,7 @@ in
           package = pkgs.orchis-theme;
           name = "Orchis-Dark"; # or "Orchis-Dark", "Orchis-Purple", etc.
         };
+      gtk4.theme = config.gtk.theme;
     };
 }
 #+end_src
@@ -1156,7 +1152,7 @@ networking.firewall.trustedInterfaces = [ "tailscale0" ];
   home.packages = (with pkgs;
     [
       inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default     
-      inputs.freesmlauncher.packages.${system}.freesmlauncher  
+      inputs.freesmlauncher.packages.${pkgs.stdenv.hostPlatform.system}.freesmlauncher  
     ]);
 
   # Unity CLI installs to ~/.local/bin; nix-ld (system config) runs the ELF binary.
@@ -1172,9 +1168,9 @@ networking.firewall.trustedInterfaces = [ "tailscale0" ];
       LOMBOK_JAR = "${pkgs.lombok}/share/java/lombok.jar";
     };
   
-  home.file.".emacs.d/early-init.el".source = ../../emacs/early-init.el;
+  home.file.".emacs.d/early-init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/early-init.el";
   home.file.".config/wlr-which-key/config.yaml".source =  config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/wlr-which-key/config.yaml";
-  home.file.".emacs.d/init.el".source = ../../emacs/init.el;
+  home.file.".emacs.d/init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/init.el";
   home.file.".config/niri/config.kdl".source = config.lib.file.mkOutOfStoreSymlink "/home/nyx/.dotfiles/niri/config.kdl";
   home.file.".local/share/vicinae/scripts".source =  config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos/scripts/vicinae";
   home.file.".config/noctalia" = {
@@ -1191,6 +1187,7 @@ networking.firewall.trustedInterfaces = [ "tailscale0" ];
           package = pkgs.orchis-theme;
           name = "Orchis-Dark"; # or "Orchis-Dark", "Orchis-Purple", etc.
         };
+      gtk4.theme = config.gtk.theme;
     };
 
 }
@@ -1540,8 +1537,8 @@ hardware.graphics = {
       LOMBOK_JAR = "${pkgs.lombok}/share/java/lombok.jar";
     };
   
-  home.file.".emacs.d/early-init.el".source = ../../emacs/early-init.el;
-  home.file.".emacs.d/init.el".source = ../../emacs/init.el;
+  home.file.".emacs.d/early-init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/early-init.el";
+  home.file.".emacs.d/init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/init.el";
 }
 #+end_src
 
@@ -1687,6 +1684,7 @@ in
           package = pkgs.orchis-theme;
           name = "orchis-dark"; # or "orchis-dark", "orchis-purple", etc.
         };
+      gtk4.theme = config.gtk.theme;
     };
 
   home.sessionVariables = 
@@ -1698,8 +1696,8 @@ in
       libgl_always_indirect = "1";
     };
   
-  home.file.".emacs.d/init.el".source = ../../emacs/init.el;
-  home.file.".emacs.d/early-init.el".source = ../../emacs/early-init.el;
+  home.file.".emacs.d/init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/init.el";
+  home.file.".emacs.d/early-init.el".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/emacs/early-init.el";
   dconf.settings."org/gnome/desktop/wm/preferences".button-layout = ":minimize,maximize,close";
   
 
