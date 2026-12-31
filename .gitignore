@@ -432,3 +432,5 @@ devenv.local.yaml
 /pi/agent/herdr-agents/outcomes.jsonl
 /pi/agent/supi
 /pi/agent/lazypi.json
+/pi/lazypi/daemon.json
+/pi/lazypi/daemon.sock

@@ -30,7 +30,7 @@
     ]
   },
   "disable-read-file": {
-    "enabled": true,
+    "enabled": false,
     "PreToolUse": [
       {
         "matcher": "read_file|view_file",
