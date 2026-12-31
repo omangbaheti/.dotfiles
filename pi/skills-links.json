@@ -1,0 +1,48 @@
+{
+  "includePiPackageSkills": true,
+  "localDirs": [
+    "../agents/local-skills"
+  ],
+  "repos": {
+    "github.com/aws/agent-toolkit-for-aws": [
+      "skills/core-skills/*",
+      "skills/specialized-skills/ocr-document-processing-skill"
+    ],
+    "github.com/cursor/plugins": [
+      "pstack/skills/*"
+    ],
+    "github.com/mattpocock/skills": [
+      "skills/*/*"
+    ],
+    "github.com/emilkowalski/skills": [
+      "skills/*"
+    ],
+    "github.com/ibelick/skills": [
+      "skills/*"
+    ],
+    "github.com/vercel-labs/skills": [
+      "skills/find-skills"
+    ],
+    "github.com/vercel-labs/agent-skills": [
+      "skills/web-design-guidelines"
+    ],
+    "github.com/pbakaus/impeccable": [
+      ".agents/skills/impeccable"
+    ],
+    "github.com/img2threejs/img2threejs": [
+      {
+        "path": ".",
+        "name": "img2threejs"
+      }
+    ],
+    "github.com/unity-technologies/skills": [
+      "skills/unity-cli"
+    ],
+    "github.com/Nutlope/hallmark": [
+      "skills/hallmark"
+    ],
+    "github.com/h4ckf0r0day/obscura": [
+      "skills/obscura"
+    ]
+  }
+}

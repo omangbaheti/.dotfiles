@@ -104,6 +104,11 @@ inputs =
       url = "github:herdrdev/herdr/v0.9.5";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    pi-bolt = {
+      url = "github:opensec-git/Pi-Bolt";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     
   };
 #+end_src 
@@ -404,6 +409,18 @@ in
       nvtop
       libva-utils
       inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputs.pi-bolt.packages.${pkgs.stdenv.hostPlatform.system}.default
+      (pkgs.writeShellScriptBin "pi" ''
+        case "''${1:-}" in
+          install|remove|uninstall|update|list|config|auth|mcp|service|remote-control|doctor|compile|mobile-ui)
+            exec ${inputs.pi-bolt.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/pi-bolt "$@"
+            ;;
+        esac
+        if [ "''${HERDR_ENV:-}" = "1" ]; then
+          exec ${inputs.pi-bolt.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/pi-bolt --herdr-pi "$@"
+        fi
+        exec ${inputs.pi-bolt.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/pi-bolt "$@"
+      '')
     ];
 }
 #+end_src
@@ -560,9 +577,12 @@ services.gpg-agent =
   };
 
 home.file.".pi/agent/settings.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/settings.json";
-home.file.".pi/agent/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/skills";
-home.file.".agents/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/agents/skills";
 home.file.".pi/agent/extensions".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/extensions";
+home.activation.syncAgentSkills = config.lib.dag.entryAfter ["writeBoundary"] ''
+  if [ -f "${config.home.homeDirectory}/.dotfiles/pi/sync-skills.mjs" ] && command -v node >/dev/null 2>&1; then
+    node "${config.home.homeDirectory}/.dotfiles/pi/sync-skills.mjs" || true
+  fi
+'';
 home.file.".pi/agent/lazypi".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/lazypi";
 home.file.".gemini/config/hooks.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/antigravity/hooks.json";
 home.file.".pi/extensions-data/estebanforge/pi-antigravity-bridge/prompt-append.md".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/antigravity/prompt-append.md";

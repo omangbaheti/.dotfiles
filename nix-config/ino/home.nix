@@ -86,8 +86,11 @@
     };
   
   home.file.".pi/agent/settings.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/settings.json";
-  home.file.".pi/agent/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/skills";
-  home.file.".agents/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/agents/skills";
+  home.activation.syncAgentSkills = config.lib.dag.entryAfter ["writeBoundary"] ''
+    if [ -f "${config.home.homeDirectory}/.dotfiles/pi/sync-skills.mjs" ] && command -v node >/dev/null 2>&1; then
+      node "${config.home.homeDirectory}/.dotfiles/pi/sync-skills.mjs" || true
+    fi
+  '';
   home.file.".pi/agent/extensions".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/agent/extensions";
   home.file.".pi/agent/lazypi".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/lazypi";
   home.file.".gemini/config/hooks.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/pi/antigravity/hooks.json";

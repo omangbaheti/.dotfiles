@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.12.0",
   "defaultTools": [
     "+codemode"
   ],
@@ -14,15 +14,98 @@
     "npm:pi-web-access",
     "npm:pi-plugin-manager",
     "npm:@juicesharp/rpiv-ask-user-question",
-    "npm:@narumitw/pi-usage",
     "npm:pi-herdr-agents",
     "npm:@jack-yang/pi-tps-meter",
     "npm:@estebanforge/pi-antigravity-bridge",
     "https://github.com/earendil-works/pi-claude-code",
     "npm:@mrclrchtr/supi-skills",
     "npm:@mrclrchtr/supi-settings",
-    "git:github.com/omangbaheti/lazypi",
-    "https://github.com/ayghri/i-have-adhd"
+    "~/Projects/lazypi",
+    "https://github.com/ayghri/i-have-adhd",
+    {
+      "source": "https://github.com/aws/agent-toolkit-for-aws",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/cursor/plugins",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/mattpocock/skills",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/emilkowalski/skills",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/ibelick/skills",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/vercel-labs/skills",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/vercel-labs/agent-skills",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/pbakaus/impeccable",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/img2threejs/img2threejs",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/unity-technologies/skills",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/Nutlope/hallmark",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    },
+    {
+      "source": "https://github.com/h4ckf0r0day/obscura",
+      "extensions": [],
+      "prompts": [],
+      "themes": [],
+      "skills": []
+    }
   ],
   "hideThinkingBlock": false,
   "transport": "auto",
@@ -43,17 +126,17 @@
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1",
     "{\"source\":\"npm:@pi-vault/pi-dcp\",\"scope\":\"user\"}": "0.11.0",
-    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.71.4",
+    "{\"source\":\"npm:@narumitw/pi-usage\",\"scope\":\"user\"}": "0.74.0",
     "{\"source\":\"npm:@llblab/pi-telegram\",\"scope\":\"user\"}": "0.59.3",
     "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.26.2",
     "{\"source\":\"npm:pi-herdr-agents\",\"scope\":\"user\"}": "3.12.1",
     "{\"source\":\"npm:@jack-yang/pi-tps-meter\",\"scope\":\"user\"}": "1.0.0",
     "{\"source\":\"npm:pi-herdr-pstack\",\"scope\":\"user\"}": "1.1.0",
-    "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge\",\"scope\":\"user\"}": "1.23.6",
+    "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge\",\"scope\":\"user\"}": "1.24.9",
     "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.11.1",
     "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.10",
     "{\"source\":\"npm:@mrclrchtr/supi-skills\",\"scope\":\"user\"}": "21.0.0",
-    "{\"source\":\"npm:@mrclrchtr/supi-settings\",\"scope\":\"user\"}": "21.0.0"
+    "{\"source\":\"npm:@mrclrchtr/supi-settings\",\"scope\":\"user\"}": "23.0.0"
   },
   "extensions": [],
   "followUpMode": "one-at-a-time",
@@ -64,5 +147,16 @@
     "compactionCosts": true,
     "reasoningDrops": false
   },
-  "cacheWarming": "idle"
+  "cacheWarming": "idle",
+  "compaction": {
+    "enabled": true
+  },
+  "warnings": {
+    "anthropicExtraUsage": true
+  },
+  "doubleEscapeAction": "tree",
+  "showHardwareCursor": false,
+  "remoteControl": {
+    "enabled": true
+  }
 }
