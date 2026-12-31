@@ -434,3 +434,4 @@ devenv.local.yaml
 /pi/agent/lazypi.json
 /pi/lazypi/daemon.json
 /pi/lazypi/daemon.sock
+/noctalia/plugins
