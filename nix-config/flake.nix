@@ -53,6 +53,11 @@ inputs =
       url = "github:herdrdev/herdr/v0.9.5";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    pi-bolt = {
+      url = "github:opensec-git/Pi-Bolt";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     
   };
 outputs = { self, nixpkgs, nixos-wsl, home-manager, lanzaboote, freesmlauncher, nixarr, ... }@inputs: 

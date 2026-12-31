@@ -226,11 +226,11 @@
     },
     "multiverse": {
       "locked": {
-        "lastModified": 1797580138,
-        "narHash": "sha256-FdemlJDDuA3tn+fOSf1dpMIE3x6Hzg9+dFBV5fVoKgY=",
+        "lastModified": 1798667454,
+        "narHash": "sha256-aNxiPbi5nygB+Ui1Fo1Ibzr4UwMYrD252shvIoUTKyE=",
         "owner": "fzakaria",
         "repo": "nixpkgs-multiverse",
-        "rev": "e75804dd275a0167688e784cfab0f2dc6508a2e9",
+        "rev": "12fa0edcd553c0b7acfc08b1c84942e8e1adf195",
         "type": "github"
       },
       "original": {
@@ -429,6 +429,26 @@
         "type": "github"
       }
     },
+    "pi-bolt": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798627979,
+        "narHash": "sha256-W6PyVFqZWtO8Fg3W6jt73ciORbq9iHpxwk58+wWSpYI=",
+        "owner": "opensec-git",
+        "repo": "Pi-Bolt",
+        "rev": "782f3c669725e9e9a0b1957e756db4a0a64a9ec1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "opensec-git",
+        "repo": "Pi-Bolt",
+        "type": "github"
+      }
+    },
     "playit-nixos-module": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -484,6 +504,7 @@
         "nixarr": "nixarr",
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_3",
+        "pi-bolt": "pi-bolt",
         "playit-nixos-module": "playit-nixos-module",
         "sops-nix": "sops-nix",
         "zen-browser": "zen-browser"

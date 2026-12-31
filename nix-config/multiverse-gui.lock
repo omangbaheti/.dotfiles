@@ -37,6 +37,12 @@
       "version": "3.2.8",
       "date": "2026-11-21"
     },
+    "gnome-disk-utility": {
+      "rev": "08188e72276848880a783b2a36619fe3766f3173",
+      "label": "2026-12-26-08188e722768",
+      "version": "46.1",
+      "date": "2026-12-26"
+    },
     "jetbrains.rider": {
       "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
       "label": "2026-11-21-2786a2a72088",
@@ -44,10 +50,10 @@
       "date": "2026-11-21"
     },
     "karere": {
-      "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
-      "label": "2026-11-21-2786a2a72088",
+      "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "label": "2026-12-29-0a961f2ba865",
       "version": "3.1.1",
-      "date": "2026-11-21"
+      "date": "2026-12-29"
     },
     "libreoffice": {
       "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",

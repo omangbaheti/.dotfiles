@@ -85,5 +85,17 @@ in
       nvtop
       libva-utils
       inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputs.pi-bolt.packages.${pkgs.stdenv.hostPlatform.system}.default
+      (pkgs.writeShellScriptBin "pi" ''
+        case "''${1:-}" in
+          install|remove|uninstall|update|list|config|auth|mcp|service|remote-control|doctor|compile|mobile-ui)
+            exec ${inputs.pi-bolt.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/pi-bolt "$@"
+            ;;
+        esac
+        if [ "''${HERDR_ENV:-}" = "1" ]; then
+          exec ${inputs.pi-bolt.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/pi-bolt --herdr-pi "$@"
+        fi
+        exec ${inputs.pi-bolt.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/pi-bolt "$@"
+      '')
     ];
 }
