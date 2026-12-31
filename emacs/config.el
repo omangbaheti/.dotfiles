@@ -1016,13 +1016,17 @@ Calling again while in override mode turns off the override and resumes auto beh
                    :warning))
 
 (with-eval-after-load 'org
-  (let ((agenda-dir (expand-file-name "Agenda" my/notes-dir)))
-    (if (file-directory-p agenda-dir)
-        (setq org-agenda-files (directory-files-recursively agenda-dir "\\.org$"))
+  (let* ((agenda-dirs (list (expand-file-name "Agenda" my/notes-dir)
+                            (expand-file-name "Agent" my/notes-dir)))
+         (existing-dirs (seq-filter #'file-directory-p agenda-dirs)))
+    (if existing-dirs
+        (setq org-agenda-files
+              (mapcan (lambda (dir) (directory-files-recursively dir "\\.org$"))
+                      existing-dirs))
       (setq org-agenda-files nil)
       (when (file-directory-p my/notes-dir)
         (display-warning 'init
-                         (format "Org agenda directory not found: %s" agenda-dir)
+                         (format "Org agenda directories not found: %s" agenda-dirs)
                          :warning))))
   (setq org-agenda-skip-timestamp-if-done t
         org-agenda-skip-deadline-if-done t
@@ -1775,12 +1779,31 @@ DEADLINE: %^t
 (use-package ghostel
   :ensure (:host github :repo "dakra/ghostel")
   :commands (ghostel)
-  :hook ((ghostel-mode . (lambda () (display-line-numbers-mode 0))))
-)
+  :custom
+  (ghostel-keymap-exceptions
+   '("C-c" "C-x" "C-u" "C-h" "M-x" "M-:" "C-\\"
+     "C-w" "M-o" "M-h" "M-j" "M-k" "M-l"))
+  :bind
+  (:map ghostel-mode-map
+        ("M-h" . evil-window-left)
+        ("M-j" . evil-window-down)
+        ("M-k" . evil-window-up)
+        ("M-l" . evil-window-right)
+        ("M-o" . ace-window)
+        ("C-c f" . ghostel-find-file-at-point))
+  :hook ((ghostel-mode . (lambda () (display-line-numbers-mode 0)))))
 
 (use-package evil-ghostel
-  :after (ghostel)
-  :hook (ghostel-mode . evil-ghostel-mode))
+  :ensure (:host github :repo "dakra/ghostel" :files ("extensions/evil-ghostel/*.el"))
+  :after (ghostel evil)
+  :custom
+  (evil-ghostel-initial-state 'insert)
+  (evil-ghostel-escape 'auto)
+  :hook (ghostel-mode . evil-ghostel-mode)
+  :config
+  (evil-define-key* 'insert ghostel-mode-map
+    (kbd "C-w") evil-window-map
+    (kbd "C-S-z") #'ghostel-copy-mode))
 
 (use-package dirvish
   :ensure t
@@ -2750,6 +2773,29 @@ Preserves existing entries to avoid overwriting."
          (get-buffer-process (current-buffer))
          "lazygit\n")))))
 
+(defun open-lazypi ()
+  "Open or switch to LazyPi (pi) inside a dedicated ghostel buffer for the current project."
+  (interactive)
+  (let* ((root (or (locate-dominating-file default-directory ".git")
+                   default-directory))
+         (buf-name (format "*ghostel-lazypi:%s*"
+                           (file-name-nondirectory
+                            (directory-file-name root))))
+         (buf (get-buffer buf-name)))
+    (if (and buf (buffer-live-p buf))
+        (progn
+          (switch-to-buffer buf)
+          (when (fboundp 'evil-insert-state) (evil-insert-state)))
+      (let ((default-directory root))
+        (ghostel)
+        (rename-buffer buf-name)
+        (setq-local evil-ghostel-escape 'terminal)
+        (when (fboundp 'evil-insert-state) (evil-insert-state))
+        (sleep-for 0.3)
+        (process-send-string
+         (get-buffer-process (current-buffer))
+         "pi\n")))))
+
 (defun shell-command-open-explorer()
   "Run the shell alias `exp` using an interactive shell."
   (interactive)
@@ -2933,7 +2979,7 @@ Preserves existing entries to avoid overwriting."
     "t g" '(grease-here :wk "Open Grease here")
     "t l" '(display-line-numbers-mode :wk "Toggle line numbers")
     "t m" '(open-messages-buffer :wk "Toggle Message Buffer")
-    "t p" '(open-lazygit :wk "Open Lazygit")
+    "t p" '(open-lazypi :wk "Open LazyPi")
     "t v" '(ghostel-split :wk "Toggle Terminal")
     "t V" '(ghostel-new-frame :wk "Toggle Terminal new frame")
     "t w" '(shell-command-open-explorer :wk "Open Windows Explorer in pwd")
